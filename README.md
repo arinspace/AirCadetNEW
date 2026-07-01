@@ -169,7 +169,7 @@ docker exec -i acc_mysql_db mysql -u root -proot_password_here air_cadet_connect
 ```
 
 **หมายเหตุ init.sql:** `init.sql` ถูก mount เข้า `/docker-entrypoint-initdb.d/` ซึ่ง MySQL รันอัตโนมัติ **เฉพาะครั้งแรกที่ volume `db_data` ยังว่างเท่านั้น** ตัว `init.sql` มี `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` สำหรับ `tt_class`/`nn_class`/`email` อยู่แล้ว (idempotent) แต่ถ้า container เคย start ด้วย schema เก่าก่อน patch นี้และไม่ได้ล้าง volume ให้รันเพิ่มเองด้วยมือ:
-
+ 
 ```bash
 docker exec -i acc_mysql_db mysql -u root -proot_password_here air_cadet_connect << 'EOF'
 ALTER TABLE users ADD COLUMN IF NOT EXISTS tt_class VARCHAR(50);

@@ -12,6 +12,8 @@
 -- Prereq: init.sql ต้องถูกรันมาก่อน (มีครบทั้ง 7 ตาราง + ALTER tt_class/nn_class/email)
 -- ============================================================
 
+SET NAMES 'utf8mb4' COLLATE 'utf8mb4_unicode_ci';
+
 -- ล้างข้อมูลเดิมก่อน (ลำดับสำคัญ เพราะมี FK; TRUNCATE reset AUTO_INCREMENT = 1)
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE rollcall_logs;

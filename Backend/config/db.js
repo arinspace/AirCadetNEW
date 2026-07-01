@@ -6,9 +6,14 @@ const pool = mysql.createPool({
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'air_cadet_connect',
+  charset: 'utf8mb4',
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0
+});
+
+pool.pool.on('connection', (conn) => {
+  conn.query("SET NAMES 'utf8mb4' COLLATE 'utf8mb4_unicode_ci'");
 });
 
 // ตรวจสอบการเชื่อมต่อจริง (ต้องใช้ await เพราะ mysql2/promise ไม่รองรับ callback แบบเดิม)
