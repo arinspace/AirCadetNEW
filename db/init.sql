@@ -76,3 +76,29 @@ CREATE TABLE IF NOT EXISTS guardians (
     relationship VARCHAR(50) COMMENT 'ความสัมพันธ์ เช่น บิดา มารดา',
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 6. ตารางบันทึกสถานะเข้า-ออกค่าย (Campus Status Log)
+CREATE TABLE IF NOT EXISTS campus_status_log (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    status VARCHAR(50) NOT NULL COMMENT 'ภายในสถานศึกษา / ภายนอกสถานศึกษา',
+    reason VARCHAR(100) COMMENT 'เหตุผลที่เลือก',
+    note TEXT COMMENT 'หมายเหตุเพิ่มเติม',
+    recorded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 7. ตารางบันทึกการจำหน่ายยอด (Roll-call Logs)
+CREATE TABLE IF NOT EXISTS rollcall_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    roll_time VARCHAR(20) NOT NULL COMMENT '0530 / 1800 / 2000 / 2100 / พักบ้าน',
+    note TEXT COMMENT 'หมายเหตุยอด',
+    acknowledged_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ── ALTER: เพิ่มคอลัมน์ใหม่ใน users (idempotent สำหรับ DB ที่รัน init มาแล้ว) ──
+ALTER TABLE users ADD COLUMN IF NOT EXISTS tt_class VARCHAR(50) COMMENT 'รุ่น ตท. เช่น ตท.65';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS nn_class VARCHAR(50) COMMENT 'รุ่น นนอ. เช่น นนอ.72';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email VARCHAR(100) COMMENT 'อีเมลส่วนตัว';

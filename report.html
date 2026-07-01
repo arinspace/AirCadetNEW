@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AirCadetNEW — Codebase Report</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --gold: #d4a017;
+      --green: #3fb950;
+      --yellow: #d29922;
+      --red: #f85149;
+      --blue: #58a6ff;
+      --purple: #bc8cff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      padding: 40px 20px;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 {
+      font-size: 26px;
+      color: var(--gold);
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 10px;
+      margin-bottom: 6px;
+    }
+    .meta { color: var(--muted); font-size: 13px; margin-bottom: 32px; }
+    h2 {
+      font-size: 18px;
+      color: var(--blue);
+      margin: 36px 0 12px;
+      padding-left: 10px;
+      border-left: 3px solid var(--blue);
+    }
+    h3 {
+      font-size: 15px;
+      color: var(--purple);
+      margin: 20px 0 8px;
+    }
+    p { margin-bottom: 10px; color: var(--text); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 20px;
+      font-size: 14px;
+    }
+    th {
+      background: var(--surface);
+      color: var(--muted);
+      text-align: left;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    td {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #0f141a; }
+    code {
+      background: #21262d;
+      color: #79c0ff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 13px;
+    }
+    pre {
+      background: #21262d;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 13px;
+      color: #79c0ff;
+      margin: 10px 0 16px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-green { background: #1a3a24; color: var(--green); }
+    .badge-red { background: #3a1a1a; color: var(--red); }
+    .badge-yellow { background: #3a2e1a; color: var(--yellow); }
+    .badge-blue { background: #1a2a3a; color: var(--blue); }
+    .badge-muted { background: #21262d; color: var(--muted); }
+    .badge-done { background: #1a3a24; color: var(--green); }
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    .priority-block {
+      border-left: 3px solid;
+      padding-left: 14px;
+      margin-bottom: 20px;
+    }
+    .priority-red { border-color: var(--red); }
+    .priority-orange { border-color: var(--yellow); }
+    .priority-yellow { border-color: #e3b341; }
+    .label { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 32px 0;
+    }
+    .fixed-tag {
+      display: inline-block;
+      background: #1a3a24;
+      color: var(--green);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 10px;
+      margin-left: 6px;
+    }
+    .footer {
+      margin-top: 48px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>AirCadetNEW — Codebase Report</h1>
+  <div class="meta">Path: /Users/iceink21/AirCadetNEW/ &nbsp;·&nbsp; Date: 2026-07-01 &nbsp;·&nbsp; Reviewed by: Manager + QC agents</div>
+
+  <!-- 1. Overview -->
+  <h2>1. Project Overview</h2>
+  <p>Ground-up rewrite ของ Air Cadet Connect สำหรับระบบจัดการข้อมูล นนอ. ของ รร.นายเรืออากาศ stack ง่ายกว่าของเดิม: ไม่มี framework frontend, ไม่มี ORM, 3 Docker containers. Auth + user management + strength tracking ทำงานได้จริง; อีก 6 modules เป็น stub หรือ empty.</p>
+
+  <table>
+    <tr><th>Layer</th><th>Technology</th></tr>
+    <tr><td>Frontend</td><td>Plain HTML + Tailwind CSS (CDN) + vanilla JS</td></tr>
+    <tr><td>Backend</td><td>Node.js + Express 4 + mysql2 (raw SQL)</td></tr>
+    <tr><td>Database</td><td>MySQL 8.0</td></tr>
+    <tr><td>Reverse proxy</td><td>nginx:alpine</td></tr>
+    <tr><td>Containers</td><td>Docker Compose (3 services)</td></tr>
+  </table>
+  <p><strong>ไม่มี:</strong> React, Vite, Prisma, JWT, bcrypt</p>
+
+  <!-- 2. Architecture -->
+  <h2>2. Architecture</h2>
+  <h3>Docker Topology</h3>
+  <pre>Port 80  →  nginx  ──→  static: ./Frontend/*.html
+               └─→  /api/* proxy_pass → backend:5000
+Port 5000 →  Node/Express  →  db:3306
+Port 3306 →  MySQL 8.0  [db_data volume]</pre>
+
+  <h3>API Routes (server.js — single flat file)</h3>
+  <table>
+    <tr><th>Method</th><th>Route</th><th>Auth</th><th>สถานะ</th></tr>
+    <tr><td>POST</td><td><code>/api/register</code></td><td>–</td><td><span class="badge badge-green">ทำงาน</span></td></tr>
+    <tr><td>POST</td><td><code>/api/login</code></td><td>–</td><td><span class="badge badge-yellow">ทำงาน (plaintext)</span></td></tr>
+    <tr><td>GET</td><td><code>/api/users/search</code></td><td><span class="badge badge-red">ไม่มีเลย</span></td><td><span class="badge badge-red">เปิดโล่ง</span></td></tr>
+    <tr><td>PUT</td><td><code>/api/users/:username/approve</code></td><td>requireAdmin</td><td><span class="badge badge-green">ทำงาน</span></td></tr>
+    <tr><td>PUT</td><td><code>/api/users/:username/role</code></td><td>requireAdmin</td><td><span class="badge badge-green">ทำงาน</span></td></tr>
+    <tr><td>PUT</td><td><code>/api/users/:username/status</code></td><td>requireAdmin</td><td><span class="badge badge-green">ทำงาน</span></td></tr>
+    <tr><td>PUT</td><td><code>/api/users/:username/profile</code></td><td>requireSelfOrAdmin</td><td><span class="badge badge-green">ทำงาน</span></td></tr>
+    <tr><td>DELETE</td><td><code>/api/users/:username</code></td><td>requireAdmin</td><td><span class="badge badge-green">ทำงาน</span></td></tr>
+  </table>
+
+  <h3>DB Schema (init.sql)</h3>
+  <table>
+    <tr><th>ตาราง</th><th>ข้อมูล</th><th>มี API?</th></tr>
+    <tr><td><code>users</code></td><td>ข้อมูลหลัก นนอ. 34 fields (role, approved, current_status)</td><td><span class="badge badge-green">มี</span></td></tr>
+    <tr><td><code>health_profiles</code></td><td>โรคประจำตัว, แพ้ยา, บาดเจ็บ</td><td><span class="badge badge-yellow">บางส่วน</span></td></tr>
+    <tr><td><code>physical_stats</code></td><td>น้ำหนัก/ส่วนสูง/BMI ต่อ semester</td><td><span class="badge badge-red">ไม่มี</span></td></tr>
+    <tr><td><code>fitness_tests</code></td><td>วิ่ง/วิดพื้น/ซิทอัพ/คะแนน</td><td><span class="badge badge-red">ไม่มี</span></td></tr>
+    <tr><td><code>guardians</code></td><td>ข้อมูลผู้ปกครอง</td><td><span class="badge badge-red">ไม่มี</span></td></tr>
+  </table>
+
+  <!-- 3. Frontend Pages -->
+  <h2>3. Frontend Pages</h2>
+  <table>
+    <tr><th>ไฟล์</th><th>สถานะ</th><th>หมายเหตุ</th></tr>
+    <tr><td><code>login.html</code></td><td><span class="badge badge-green">ทำงาน</span></td><td>เก็บ user ใน <code>localStorage['mockUser']</code></td></tr>
+    <tr><td><code>dashboard.html</code></td><td><span class="badge badge-green">ทำงาน</span></td><td>SPA shell; 9 sub-pages ผ่าน JS routing</td></tr>
+    <tr><td><code>add-user.html</code></td><td><span class="badge badge-green">ทำงาน</span></td><td>ฟอร์ม register</td></tr>
+    <tr><td><code>cadet-status.html</code></td><td><span class="badge badge-green">ทำงาน</span></td><td>รายงานกำลังพล 5 ปี จาก live DB</td></tr>
+    <tr><td><code>notac.html</code></td><td><span class="badge badge-blue">UI only</span></td><td>styled แต่ไม่มี backend</td></tr>
+    <tr><td><code>maintenance-3d.html</code></td><td><span class="badge badge-blue">UI only</span></td><td>embed ใน dashboard ผ่าน iframe</td></tr>
+    <tr><td><code>hospital.html</code></td><td><span class="badge badge-muted">ว่างเปล่า</span></td><td><code>&lt;body&gt;</code> ไม่มีอะไรเลย</td></tr>
+    <tr><td><code>train.html</code></td><td><span class="badge badge-muted">ว่างเปล่า</span></td><td><code>&lt;body&gt;</code> ไม่มีอะไรเลย</td></tr>
+    <tr><td><code>special.html</code></td><td><span class="badge badge-muted">ว่างเปล่า</span></td><td><code>&lt;body&gt;</code> ไม่มีอะไรเลย</td></tr>
+  </table>
+
+  <!-- 4. Delta -->
+  <h2>4. Delta เทียบ Version เดิม (~/aircadet-connect)</h2>
+  <table>
+    <tr><th>มิติ</th><th>Version เดิม</th><th>AirCadetNEW</th></tr>
+    <tr><td>Frontend framework</td><td>React + Vite + React Router</td><td>Plain HTML + vanilla JS</td></tr>
+    <tr><td>Backend</td><td>Express + Prisma ORM</td><td>Express + raw mysql2</td></tr>
+    <tr><td>Auth</td><td>RBAC engine ที่ established</td><td>x-username header (spoof ได้)</td></tr>
+    <tr><td>RBAC</td><td><code>permissions.js</code> + <code>scope.js</code> (battalion/self)</td><td>2 middleware function แบน ๆ</td></tr>
+    <tr><td>Modules</td><td>4 stub modules</td><td>9 modules (3 ทำงาน, 3 UI-only, 3 ว่าง)</td></tr>
+    <tr><td>Strength report</td><td>ไม่มี</td><td><strong>ใหม่</strong> — 5 ปี tabs, live DB, battalion scope</td></tr>
+    <tr><td>File upload</td><td>multer → backend/uploads/</td><td>ไม่มี</td></tr>
+    <tr><td>Password</td><td>ไม่แน่ใจ</td><td>Plaintext ชัดเจน</td></tr>
+  </table>
+
+  <!-- 5. Issues -->
+  <h2>5. Issues & Gaps</h2>
+
+  <div class="priority-block priority-red">
+    <h3>🔴 Security — Critical (ใน server.js)</h3>
+    <table>
+      <tr><th>#</th><th>ปัญหา</th><th>ผลกระทบ</th></tr>
+      <tr><td>S1</td><td>Password เก็บและเปรียบเทียบแบบ <strong>plaintext</strong></td><td>DB หลุด = credentials หลุดทั้งหมด</td></tr>
+      <tr><td>S2</td><td>Auth ใช้ <code>x-username</code> header — <strong>spoof ได้ทันที</strong></td><td>ใครรู้ username ก็แกล้งทำเป็น admin ได้</td></tr>
+      <tr><td>S3</td><td><code>/api/users/search</code> ไม่มี auth เลย</td><td>ดึง PII นนอ. ทั้งหมดได้โดยไม่ต้อง login</td></tr>
+      <tr><td>S4</td><td>ไม่มี rate limiting บน <code>/api/login</code></td><td>brute-force password ได้ไม่จำกัด</td></tr>
+    </table>
+  </div>
+
+  <div class="priority-block priority-orange">
+    <h3>🟠 Frontend — Broken / Not Persisted</h3>
+    <table>
+      <tr><th>#</th><th>ปัญหา</th><th>ไฟล์</th><th>รายละเอียด</th></tr>
+      <tr>
+        <td>F1</td>
+        <td><code>API_BASE</code> hardcode <code>localhost:5000</code></td>
+        <td><code>dashboard.html:706</code></td>
+        <td><span class="badge badge-done">แก้แล้ว ✓</span></td>
+      </tr>
+      <tr>
+        <td>F2</td>
+        <td>nginx fallback ไปหา <code>/index.html</code> ที่ไม่มีอยู่</td>
+        <td><code>nginx.conf:8</code></td>
+        <td><span class="badge badge-done">แก้แล้ว ✓</span></td>
+      </tr>
+      <tr>
+        <td>F3</td>
+        <td>DB name mismatch</td>
+        <td><code>db.js:8</code></td>
+        <td><span class="badge badge-done">แก้แล้ว ✓</span></td>
+      </tr>
+      <tr>
+        <td>F4</td>
+        <td>สถานะเข้า-ออกค่ายไม่ถูก save</td>
+        <td><code>dashboard.html</code> page-status</td>
+        <td>toast เฉย ๆ ไม่มี API call — data หายเมื่อ refresh</td>
+      </tr>
+      <tr>
+        <td>F5</td>
+        <td>Roll-call ไม่ถูก save</td>
+        <td><code>dashboard.html</code> page-rollcall</td>
+        <td>client-side DOM อย่างเดียว</td>
+      </tr>
+      <tr>
+        <td>F6</td>
+        <td>Friends list เป็น mock data</td>
+        <td><code>dashboard.html</code> page-friends</td>
+        <td>hardcode 4 ชื่อ ไม่ได้ดึงจาก DB</td>
+      </tr>
+      <tr>
+        <td>F7</td>
+        <td><code>tt_class</code>, <code>nn_class</code>, <code>email</code> ไม่มีใน DB</td>
+        <td><code>dashboard.html</code> profile form</td>
+        <td>save ไป localStorage เท่านั้น ไม่ถึง DB</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="priority-block priority-yellow">
+    <h3>🟡 Missing API (DB มีแล้ว แต่ยังไม่มี endpoint)</h3>
+    <table>
+      <tr><th>ตาราง</th><th>ข้อมูล</th><th>สถานะ</th></tr>
+      <tr><td><code>physical_stats</code></td><td>น้ำหนัก/ส่วนสูง/BMI ต่อ semester</td><td>ออกแบบ DB แล้ว — ไม่มี API</td></tr>
+      <tr><td><code>fitness_tests</code></td><td>วิ่ง/วิดพื้น/ซิทอัพ/คะแนน</td><td>ออกแบบ DB แล้ว — ไม่มี API</td></tr>
+      <tr><td><code>guardians</code></td><td>ข้อมูลผู้ปกครอง</td><td>ออกแบบ DB แล้ว — ไม่มี API</td></tr>
+    </table>
+  </div>
+
+  <!-- 6. Fix Priority -->
+  <h2>6. ลำดับการแก้ที่แนะนำ</h2>
+  <table>
+    <tr><th>ลำดับ</th><th>จุด</th><th>ไฟล์</th><th>ความยาก</th></tr>
+    <tr><td>1</td><td>Hash passwords (bcrypt)</td><td><code>server.js</code> + <code>package.json</code></td><td><span class="badge badge-yellow">กลาง</span></td></tr>
+    <tr><td>2</td><td>JWT auth แทน x-username header</td><td><code>server.js</code> + frontend</td><td><span class="badge badge-red">สูง</span></td></tr>
+    <tr><td>3</td><td>Gate <code>/api/users/search</code> ด้วย auth</td><td><code>server.js</code></td><td><span class="badge badge-green">ต่ำ</span></td></tr>
+    <tr><td>4</td><td>Rate limit <code>/api/login</code></td><td><code>server.js</code> + <code>package.json</code></td><td><span class="badge badge-green">ต่ำ</span></td></tr>
+    <tr><td>5</td><td>F4: save สถานะเข้า-ออกค่าย</td><td><code>server.js</code> + <code>dashboard.html</code></td><td><span class="badge badge-yellow">กลาง</span></td></tr>
+    <tr><td>6</td><td>F5: save roll-call</td><td><code>server.js</code> + <code>dashboard.html</code></td><td><span class="badge badge-yellow">กลาง</span></td></tr>
+    <tr><td>7</td><td>F6: friends list จาก DB จริง</td><td><code>dashboard.html</code></td><td><span class="badge badge-green">ต่ำ</span></td></tr>
+    <tr><td>8</td><td>F7: เพิ่ม columns ใน DB + save จริง</td><td><code>server.js</code> + <code>init.sql</code> + frontend</td><td><span class="badge badge-yellow">กลาง</span></td></tr>
+    <tr><td>9</td><td>API สำหรับ physical_stats</td><td><code>server.js</code></td><td><span class="badge badge-yellow">กลาง</span></td></tr>
+    <tr><td>10</td><td>API สำหรับ fitness_tests</td><td><code>server.js</code></td><td><span class="badge badge-yellow">กลาง</span></td></tr>
+    <tr><td>11</td><td>API สำหรับ guardians</td><td><code>server.js</code></td><td><span class="badge badge-yellow">กลาง</span></td></tr>
+  </table>
+
+  <hr class="divider" />
+  <div class="footer">
+    Generated: 2026-07-01 &nbsp;·&nbsp; AirCadetNEW Codebase Report &nbsp;·&nbsp; Manager + QC (Claude Code)
+  </div>
+
+</div>
+</body>
+</html>

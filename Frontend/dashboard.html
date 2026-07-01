@@ -591,20 +591,17 @@
           </div>
           <div style="min-width:180px">
             <select id="friendFilter">
-              <option>ชั้นปีที่ 3 / ตท.65 / นนอ.72</option>
-              <option>ชั้นปีที่ 1 ตอน 2</option>
-              <option>ชั้นปีที่ 2</option>
-              <option>ชั้นปีที่ 4</option>
+              <option value="">ทุกชั้นปี</option>
+              <option value="1">ชั้นปีที่ 1</option>
+              <option value="2">ชั้นปีที่ 2</option>
+              <option value="3">ชั้นปีที่ 3</option>
+              <option value="4">ชั้นปีที่ 4</option>
+              <option value="5">ชั้นปีที่ 5</option>
             </select>
           </div>
         </div>
         <div class="table-head"><span>ชื่อ</span><span>สังกัด</span><span>ชั้นปี / รุ่น</span><span>สาขา / ตอน</span></div>
-        <div id="friendList">
-          <div class="friend-row"><b>นนอ. พิชญุตม์ แหวนแก้ว</b><span>มว.2 ร้อย.2 พัน.5</span><span>ปี 3 · นนอ.72</span><span>คอมพิวเตอร์</span></div>
-          <div class="friend-row"><b>นนอ. ธนกฤต วัฒนาพงศ์</b><span>มว.1 ร้อย.2 พัน.5</span><span>ปี 3 · นนอ.72</span><span>คอมพิวเตอร์</span></div>
-          <div class="friend-row"><b>นนอ. ภัทรพล ศรีนวล</b><span>มว.3 ร้อย.1 พัน.5</span><span>ปี 3 · นนอ.72</span><span>อากาศยาน</span></div>
-          <div class="friend-row"><b>นนอ. กิตติพัฒน์ ใจตรง</b><span>มว.2 ร้อย.3 พัน.4</span><span>ปี 3 · นนอ.72</span><span>เครื่องกล</span></div>
-        </div>
+        <div id="friendList"></div>
       </div>
     </div>
 
@@ -703,7 +700,7 @@
 /* ============================================================
    CONFIG
    ============================================================ */
-const API_BASE = 'http://localhost:5000'; // ← แก้เป็น URL จริงตอน deploy
+const API_BASE = '';
 
 /* ============================================================
    UTILITY: Toast
@@ -746,6 +743,12 @@ function showPage(id) {
   document.getElementById('topbar-title').textContent = pageMap[id] || id;
   document.getElementById('topbar-sub').textContent = id === 'dashboard' ? 'ภาพรวมยอดกำลังพลและคำสั่งด่วน' : '';
   window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // โหลดรายชื่อเพื่อนร่วมรุ่นจาก DB จริงเมื่อเข้าหน้า friends
+  if (id === 'friends') {
+    const yearSel = document.getElementById('friendFilter');
+    loadFriends(yearSel ? yearSel.value : '');
+  }
 }
 
 /* ============================================================
@@ -842,6 +845,9 @@ function applyUserProfile(rawUser) {
   document.getElementById('status-year').textContent      = u.year  || '—';
   document.getElementById('status-gen').textContent       = u.nnClass || u.generation || '—';
 
+  /* ── ประวัติการรายงานสถานะเข้า-ออกค่าย (ดึงจาก DB จริง) ── */
+  if (u.username) loadCampusHistory(u.username);
+
   /* ── Profile page ── */
   loadProfilePage(u, fullName, yearStr);
 }
@@ -878,6 +884,145 @@ function loadProfilePage(u, fullName, yearStr) {
   document.getElementById('pf-chronic').value    = u.chronic
                                                   ? (u.allergies ? `${u.chronic} / ${u.allergies}` : u.chronic)
                                                   : (u.allergies || '');
+}
+
+/* ============================================================
+   HELPERS: format วันที่ไทย (dd/M/YYYY HH:mm) + placeholder แถว
+   ============================================================ */
+function formatThaiDateTime(value) {
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return '';
+  const pad = n => String(n).padStart(2, '0');
+  // ปี พ.ศ. = ค.ศ. + 543
+  return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear() + 543} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+// แสดงข้อความ placeholder ในคอนเทนเนอร์ (สร้างด้วย DOM API, ไม่ใช้ innerHTML)
+function renderPlaceholder(container, text, color = 'var(--slate-3)') {
+  container.replaceChildren();
+  const p = document.createElement('p');
+  p.style.cssText = `font-size:.78rem;color:${color};text-align:center;padding:1.5rem 0`;
+  p.textContent = text;
+  container.appendChild(p);
+}
+
+/* ============================================================
+   F4: โหลดประวัติสถานะเข้า-ออกค่ายจาก DB จริง
+   ============================================================ */
+async function loadCampusHistory(username) {
+  if (!username) return;
+  const list = document.getElementById('historyList');
+  if (!list) return;
+
+  try {
+    const resp = await fetch(`${API_BASE}/api/users/${encodeURIComponent(username)}/campus-status`, {
+      headers: { 'x-username': username },
+    });
+    let data;
+    try { data = await resp.json(); } catch { data = {}; }
+
+    if (!resp.ok || !data.success) {
+      throw new Error(data.message || 'โหลดประวัติไม่สำเร็จ');
+    }
+
+    const logs = data.logs || [];
+    if (logs.length === 0) {
+      renderPlaceholder(list, 'ยังไม่มีประวัติการรายงาน');
+      return;
+    }
+
+    list.replaceChildren();
+    logs.forEach(log => {
+      const isIn  = log.status === 'ภายในสถานศึกษา';
+      const row   = document.createElement('div');
+      row.className = 'history-row';
+
+      const span  = document.createElement('span');
+      const badge = document.createElement('b');
+      badge.className = isIn ? 'hbadge in' : 'hbadge out';
+      badge.textContent = isIn ? 'ภายใน' : 'ภายนอก';
+      span.appendChild(badge);
+      if (log.reason) span.appendChild(document.createTextNode(' ' + log.reason));
+
+      const time = document.createElement('time');
+      time.textContent = formatThaiDateTime(log.recorded_at);
+
+      row.append(span, time);
+      list.appendChild(row);
+    });
+  } catch (err) {
+    console.error(err);
+    renderPlaceholder(list, 'โหลดประวัติไม่สำเร็จ', 'var(--red)');
+  }
+}
+
+/* ============================================================
+   F6: โหลดรายชื่อเพื่อนร่วมรุ่นจาก DB จริง
+   yearFilter = '' → ทุกชั้นปี, หรือเลขชั้นปี '1'..'5'
+   ============================================================ */
+async function loadFriends(yearFilter = '') {
+  const list = document.getElementById('friendList');
+  if (!list) return;
+
+  renderPlaceholder(list, 'กำลังโหลด...');
+
+  try {
+    const resp = await fetch(`${API_BASE}/api/users/search`);
+    let data;
+    try { data = await resp.json(); } catch { data = {}; }
+
+    if (!resp.ok || !data.success) {
+      throw new Error(data.message || 'โหลดรายชื่อไม่สำเร็จ');
+    }
+
+    let users = data.users || [];
+    if (yearFilter) {
+      users = users.filter(u => String(u.year) === String(yearFilter));
+    }
+
+    if (users.length === 0) {
+      renderPlaceholder(list, 'ไม่พบรายชื่อ');
+      return;
+    }
+
+    list.replaceChildren();
+    users.forEach(u => {
+      const name    = `${u.rank_title || 'นนอ.'} ${u.first_name || ''} ${u.last_name || ''}`.trim();
+      const dept    = u.department || '—';
+      const yearTxt = u.year ? `ปี ${u.year}` : '—';
+      const nnClass = u.nn_class || (u.class_generation ? `นนอ.${u.class_generation}` : '');
+      const yearGen = nnClass ? `${yearTxt} · ${nnClass}` : yearTxt;
+      const squad   = u.squadron_class || '—';
+
+      const row = document.createElement('div');
+      row.className = 'friend-row';
+
+      const b = document.createElement('b');
+      b.textContent = name;
+
+      const sDept = document.createElement('span');
+      sDept.textContent = dept;
+      const sYear = document.createElement('span');
+      sYear.textContent = yearGen;
+      const sSquad = document.createElement('span');
+      sSquad.textContent = squad;
+
+      row.append(b, sDept, sYear, sSquad);
+      list.appendChild(row);
+    });
+
+    // ใช้คำค้นปัจจุบัน (ถ้ามี) กรองแถวที่เพิ่ง render ใหม่
+    const searchEl = document.getElementById('friendSearch');
+    const kw = searchEl ? searchEl.value.toLowerCase() : '';
+    if (kw) {
+      list.querySelectorAll('.friend-row').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(kw) ? '' : 'none';
+      });
+    }
+  } catch (err) {
+    console.error(err);
+    renderPlaceholder(list, 'โหลดรายชื่อไม่สำเร็จ', 'var(--red)');
+  }
 }
 
 /* ============================================================
@@ -924,8 +1069,58 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  document.getElementById('saveStatus').addEventListener('click', () => {
-    showToast('บันทึกสถานะเรียบร้อยแล้ว', 'fa-circle-check', 'var(--green)');
+  document.getElementById('saveStatus').addEventListener('click', async () => {
+    const raw3 = localStorage.getItem('mockUser');
+    if (!raw3) {
+      showToast('ไม่พบชื่อผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่', 'fa-circle-exclamation', 'var(--red)');
+      return;
+    }
+    const su = JSON.parse(raw3);
+    const username = su.username;
+    if (!username) {
+      showToast('ไม่พบชื่อผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่', 'fa-circle-exclamation', 'var(--red)');
+      return;
+    }
+
+    const activeChoice = document.querySelector('.choice-btn.active[data-status]');
+    const status = activeChoice ? activeChoice.dataset.status : '';
+    if (!status) {
+      showToast('กรุณาเลือกสถานะก่อนบันทึก', 'fa-circle-exclamation', 'var(--red)');
+      return;
+    }
+
+    const activeReason = document.querySelector('.reason-btn.active');
+    const reason = activeReason ? activeReason.textContent.trim() : '';
+    const note = document.getElementById('statusNote').value.trim();
+
+    const saveBtn = document.getElementById('saveStatus');
+    const originalText = saveBtn.textContent;
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'กำลังบันทึก...';
+
+    try {
+      const resp = await fetch(`${API_BASE}/api/users/${encodeURIComponent(username)}/campus-status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-username': username },
+        body: JSON.stringify({ status, reason, note }),
+      });
+
+      let data;
+      try { data = await resp.json(); } catch { data = {}; }
+
+      if (!resp.ok || !data.success) {
+        throw new Error(data.message || 'บันทึกสถานะไม่สำเร็จ');
+      }
+
+      showToast(data.message || 'บันทึกสถานะเรียบร้อย', 'fa-circle-check', 'var(--green)');
+      loadCampusHistory(username);
+    } catch (err) {
+      console.error(err);
+      showToast(err.message || 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ', 'fa-circle-exclamation', 'var(--red)');
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = originalText;
+    }
   });
 
   /* ── Roll-call ── */
@@ -939,12 +1134,63 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  document.getElementById('submitRoll').addEventListener('click', () => {
-    const row = document.createElement('div');
-    row.className = 'roll-log-row';
-    row.innerHTML = `<span><b>${selectedRow}</b> รับทราบแล้ว</span><span class="roll-badge sent">รับทราบ</span>`;
-    document.getElementById('rollLog').prepend(row);
-    showToast(`รับทราบแถว ${selectedRow} เรียบร้อย!`, 'fa-circle-check', 'var(--green)');
+  document.getElementById('submitRoll').addEventListener('click', async () => {
+    const raw4 = localStorage.getItem('mockUser');
+    if (!raw4) {
+      showToast('ไม่พบชื่อผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่', 'fa-circle-exclamation', 'var(--red)');
+      return;
+    }
+    const ru = JSON.parse(raw4);
+    const username = ru.username;
+    if (!username) {
+      showToast('ไม่พบชื่อผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่', 'fa-circle-exclamation', 'var(--red)');
+      return;
+    }
+
+    const note = document.getElementById('rollNote').value.trim();
+    const submitBtn = document.getElementById('submitRoll');
+    const originalText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'กำลังบันทึก...';
+
+    try {
+      const resp = await fetch(`${API_BASE}/api/rollcall`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-username': username },
+        body: JSON.stringify({ username, roll_time: selectedRow, note }),
+      });
+
+      let data;
+      try { data = await resp.json(); } catch { data = {}; }
+
+      if (!resp.ok || !data.success) {
+        throw new Error(data.message || 'รับทราบแถวไม่สำเร็จ');
+      }
+
+      // สำเร็จ: prepend แถวใหม่ลง log (สร้างด้วย DOM API)
+      const row = document.createElement('div');
+      row.className = 'roll-log-row';
+
+      const left  = document.createElement('span');
+      const b     = document.createElement('b');
+      b.textContent = selectedRow;
+      left.append(b, document.createTextNode(' รับทราบแล้ว'));
+
+      const badge = document.createElement('span');
+      badge.className = 'roll-badge sent';
+      badge.textContent = 'รับทราบ';
+
+      row.append(left, badge);
+      document.getElementById('rollLog').prepend(row);
+
+      showToast(data.message || `รับทราบแถว ${selectedRow} เรียบร้อย!`, 'fa-circle-check', 'var(--green)');
+    } catch (err) {
+      console.error(err);
+      showToast(err.message || 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ', 'fa-circle-exclamation', 'var(--red)');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+    }
   });
 
   /* ── Friends search ── */
@@ -953,6 +1199,11 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('#friendList .friend-row').forEach(row => {
       row.style.display = row.textContent.toLowerCase().includes(kw) ? '' : 'none';
     });
+  });
+
+  /* ── Friends filter (ชั้นปี) → reload จาก DB ── */
+  document.getElementById('friendFilter').addEventListener('change', e => {
+    loadFriends(e.target.value);
   });
 
   /* ── Profile: toggle edit/view ── */
@@ -996,6 +1247,9 @@ document.addEventListener('DOMContentLoaded', () => {
       year:             pfYear,
       squadron_class:   pfSection,
       class_generation: pfGeneration,
+      tt_class:         pfTtClass,
+      nn_class:         pfNnClass,
+      email:            pfEmail,
       chronic_disease:  pfChronic,
     };
 

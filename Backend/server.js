@@ -121,6 +121,7 @@ app.post('/api/login', async (req, res) => {
                 u.citizen_id, u.blood_type,
                 u.phone, u.department, u.squadron_class,
                 u.class_generation, u.year, u.role, u.position,
+                u.tt_class, u.nn_class, u.email,
                 u.approved,
                 h.chronic_disease, h.drug_food_allergies
             FROM users u
@@ -150,7 +151,7 @@ app.get('/api/users/search', async (req, res) => {
             SELECT
                 id, student_id, username, rank_title, first_name, last_name,
                 nickname, phone, department, squadron_class, year,
-                class_generation, role, position, approved, current_status
+                class_generation, tt_class, nn_class, role, position, approved, current_status
             FROM users`;
         const params = [];
 
@@ -257,6 +258,7 @@ app.put('/api/users/:username/profile', requireSelfOrAdmin, async (req, res) => 
     const {
         rank_title, first_name, last_name, phone, department,
         squadron_class, year, class_generation, position,
+        tt_class, nn_class, email,
         chronic_disease, drug_food_allergies,
     } = req.body;
 
@@ -265,6 +267,7 @@ app.put('/api/users/:username/profile', requireSelfOrAdmin, async (req, res) => 
     const updatableFields = {
         rank_title, first_name, last_name, phone, department,
         squadron_class, year, class_generation, position,
+        tt_class, nn_class, email,
     };
 
     const setClauses = [];
@@ -331,6 +334,7 @@ app.put('/api/users/:username/profile', requireSelfOrAdmin, async (req, res) => 
                 u.citizen_id, u.blood_type,
                 u.phone, u.department, u.squadron_class,
                 u.class_generation, u.year, u.role, u.position,
+                u.tt_class, u.nn_class, u.email,
                 u.approved,
                 h.chronic_disease, h.drug_food_allergies
              FROM users u
@@ -361,6 +365,351 @@ app.delete('/api/users/:username', requireAdmin, async (req, res) => {
         }
 
         res.json({ success: true, message: 'ลบผู้ใช้สำเร็จ' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'เซิร์ฟเวอร์ขัดข้อง' });
+    }
+});
+
+// ── Helper: หา user_id จาก username (คืน null ถ้าไม่พบ) ──────
+async function lookupUserId(username) {
+    const [rows] = await dbPool.execute(
+        'SELECT id FROM users WHERE username = ?',
+        [username]
+    );
+    return rows.length > 0 ? rows[0].id : null;
+}
+
+// ── Resolver: แนบ username เจ้าของ row จาก body/child-row เพื่อให้ ──
+// requireSelfOrAdmin scope เจ้าของตัวเองได้ (ไม่ใช่ auth middleware ใหม่ แค่ป้อน param ให้ตัวเดิม)
+function attachUsernameFromBody(req, res, next) {
+    req.params.username = req.body.username;
+    next();
+}
+
+async function attachGuardianOwner(req, res, next) {
+    try {
+        const [rows] = await dbPool.execute(
+            'SELECT u.username FROM guardians g JOIN users u ON g.user_id = u.id WHERE g.id = ?',
+            [req.params.id]
+        );
+        if (rows.length === 0) {
+            return res.status(404).json({ success: false, message: 'ไม่พบข้อมูลผู้ปกครองนี้' });
+        }
+        req.params.username = rows[0].username;
+        next();
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'เซิร์ฟเวอร์ขัดข้อง' });
+    }
+}
+
+// ── F4: บันทึกสถานะเข้า-ออกค่าย (Campus Status) ────────────────
+app.post('/api/users/:username/campus-status', requireSelfOrAdmin, async (req, res) => {
+    const { username } = req.params;
+    const { status, reason, note } = req.body;
+
+    const allowedStatus = ['ภายในสถานศึกษา', 'ภายนอกสถานศึกษา'];
+    if (!allowedStatus.includes(status)) {
+        return res.status(400).json({ success: false, message: 'สถานะไม่ถูกต้อง' });
+    }
+
+    try {
+        const userId = await lookupUserId(username);
+        if (userId === null) {
+            return res.status(404).json({ success: false, message: 'ไม่พบผู้ใช้นี้' });
+        }
+
+        await dbPool.execute(
+            'INSERT INTO campus_status_log (user_id, status, reason, note) VALUES (?, ?, ?, ?)',
+            [userId, status, reason ?? null, note ?? null]
+        );
+
+        res.json({ success: true, message: 'บันทึกสถานะเรียบร้อย' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'เซิร์ฟเวอร์ขัดข้อง' });
+    }
+});
+
+app.get('/api/users/:username/campus-status', requireSelfOrAdmin, async (req, res) => {
+    const { username } = req.params;
+
+    try {
+        const userId = await lookupUserId(username);
+        if (userId === null) {
+            return res.status(404).json({ success: false, message: 'ไม่พบผู้ใช้นี้' });
+        }
+
+        const [rows] = await dbPool.execute(
+            `SELECT id, status, reason, note, recorded_at
+             FROM campus_status_log
+             WHERE user_id = ?
+             ORDER BY recorded_at DESC
+             LIMIT 10`,
+            [userId]
+        );
+
+        res.json({ success: true, logs: rows });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'เซิร์ฟเวอร์ขัดข้อง' });
+    }
+});
+
+// ── F5: บันทึกการจำหน่ายยอด (Roll-call) ───────────────────────
+app.post('/api/rollcall', attachUsernameFromBody, requireSelfOrAdmin, async (req, res) => {
+    const { username, roll_time, note } = req.body;
+
+    const allowedRoll = ['0530', '1800', '2000', '2100', 'พักบ้าน'];
+    if (!allowedRoll.includes(roll_time)) {
+        return res.status(400).json({ success: false, message: 'ช่วงเวลาแถวไม่ถูกต้อง' });
+    }
+
+    try {
+        const userId = await lookupUserId(username);
+        if (userId === null) {
+            return res.status(404).json({ success: false, message: 'ไม่พบผู้ใช้นี้' });
+        }
+
+        await dbPool.execute(
+            'INSERT INTO rollcall_logs (user_id, roll_time, note) VALUES (?, ?, ?)',
+            [userId, roll_time, note ?? null]
+        );
+
+        res.json({ success: true, message: 'รับทราบแถวเรียบร้อย' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'เซิร์ฟเวอร์ขัดข้อง' });
+    }
+});
+
+app.get('/api/rollcall/:username', requireSelfOrAdmin, async (req, res) => {
+    const { username } = req.params;
+
+    try {
+        const userId = await lookupUserId(username);
+        if (userId === null) {
+            return res.status(404).json({ success: false, message: 'ไม่พบผู้ใช้นี้' });
+        }
+
+        const [rows] = await dbPool.execute(
+            `SELECT id, roll_time, note, acknowledged_at
+             FROM rollcall_logs
+             WHERE user_id = ?
+             ORDER BY acknowledged_at DESC
+             LIMIT 20`,
+            [userId]
+        );
+
+        res.json({ success: true, logs: rows });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'เซิร์ฟเวอร์ขัดข้อง' });
+    }
+});
+
+// ── Physical Stats ────────────────────────────────────────────
+app.get('/api/users/:username/physical-stats', requireSelfOrAdmin, async (req, res) => {
+    const { username } = req.params;
+
+    try {
+        const userId = await lookupUserId(username);
+        if (userId === null) {
+            return res.status(404).json({ success: false, message: 'ไม่พบผู้ใช้นี้' });
+        }
+
+        const [rows] = await dbPool.execute(
+            `SELECT id, weight_kg, height_cm, waist_inch_cm, bmi, recorded_at
+             FROM physical_stats
+             WHERE user_id = ?
+             ORDER BY recorded_at DESC`,
+            [userId]
+        );
+
+        res.json({ success: true, data: rows });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'เซิร์ฟเวอร์ขัดข้อง' });
+    }
+});
+
+app.post('/api/users/:username/physical-stats', requireSelfOrAdmin, async (req, res) => {
+    const { username } = req.params;
+    const { weight_kg, height_cm, waist_inch_cm, bmi } = req.body;
+
+    try {
+        const userId = await lookupUserId(username);
+        if (userId === null) {
+            return res.status(404).json({ success: false, message: 'ไม่พบผู้ใช้นี้' });
+        }
+
+        await dbPool.execute(
+            'INSERT INTO physical_stats (user_id, weight_kg, height_cm, waist_inch_cm, bmi) VALUES (?, ?, ?, ?, ?)',
+            [userId, weight_kg ?? null, height_cm ?? null, waist_inch_cm ?? null, bmi ?? null]
+        );
+
+        res.json({ success: true, message: 'บันทึกข้อมูลขนาดร่างกายเรียบร้อย' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'เซิร์ฟเวอร์ขัดข้อง' });
+    }
+});
+
+app.delete('/api/physical-stats/:id', requireAdmin, async (req, res) => {
+    const { id } = req.params;
+
+    try {
+        const [result] = await dbPool.execute(
+            'DELETE FROM physical_stats WHERE id = ?',
+            [id]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ success: false, message: 'ไม่พบข้อมูลนี้' });
+        }
+
+        res.json({ success: true, message: 'ลบข้อมูลขนาดร่างกายเรียบร้อย' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'เซิร์ฟเวอร์ขัดข้อง' });
+    }
+});
+
+// ── Fitness Tests ─────────────────────────────────────────────
+app.get('/api/users/:username/fitness-tests', requireSelfOrAdmin, async (req, res) => {
+    const { username } = req.params;
+
+    try {
+        const userId = await lookupUserId(username);
+        if (userId === null) {
+            return res.status(404).json({ success: false, message: 'ไม่พบผู้ใช้นี้' });
+        }
+
+        const [rows] = await dbPool.execute(
+            `SELECT id, test_date, push_ups, sit_ups, run_800m_seconds, overall_score, remarks
+             FROM fitness_tests
+             WHERE user_id = ?
+             ORDER BY test_date DESC`,
+            [userId]
+        );
+
+        res.json({ success: true, data: rows });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'เซิร์ฟเวอร์ขัดข้อง' });
+    }
+});
+
+app.post('/api/users/:username/fitness-tests', requireSelfOrAdmin, async (req, res) => {
+    const { username } = req.params;
+    const { test_date, push_ups, sit_ups, run_800m_seconds, overall_score, remarks } = req.body;
+
+    try {
+        const userId = await lookupUserId(username);
+        if (userId === null) {
+            return res.status(404).json({ success: false, message: 'ไม่พบผู้ใช้นี้' });
+        }
+
+        await dbPool.execute(
+            `INSERT INTO fitness_tests
+                (user_id, test_date, push_ups, sit_ups, run_800m_seconds, overall_score, remarks)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [userId, test_date ?? null, push_ups ?? null, sit_ups ?? null,
+             run_800m_seconds ?? null, overall_score ?? null, remarks ?? null]
+        );
+
+        res.json({ success: true, message: 'บันทึกผลทดสอบสมรรถภาพเรียบร้อย' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'เซิร์ฟเวอร์ขัดข้อง' });
+    }
+});
+
+app.delete('/api/fitness-tests/:id', requireAdmin, async (req, res) => {
+    const { id } = req.params;
+
+    try {
+        const [result] = await dbPool.execute(
+            'DELETE FROM fitness_tests WHERE id = ?',
+            [id]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ success: false, message: 'ไม่พบข้อมูลนี้' });
+        }
+
+        res.json({ success: true, message: 'ลบผลทดสอบสมรรถภาพเรียบร้อย' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'เซิร์ฟเวอร์ขัดข้อง' });
+    }
+});
+
+// ── Guardians ─────────────────────────────────────────────────
+app.get('/api/users/:username/guardians', requireSelfOrAdmin, async (req, res) => {
+    const { username } = req.params;
+
+    try {
+        const userId = await lookupUserId(username);
+        if (userId === null) {
+            return res.status(404).json({ success: false, message: 'ไม่พบผู้ใช้นี้' });
+        }
+
+        const [rows] = await dbPool.execute(
+            `SELECT id, guardian_name, guardian_phone, relationship
+             FROM guardians
+             WHERE user_id = ?`,
+            [userId]
+        );
+
+        res.json({ success: true, data: rows });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'เซิร์ฟเวอร์ขัดข้อง' });
+    }
+});
+
+app.post('/api/users/:username/guardians', requireSelfOrAdmin, async (req, res) => {
+    const { username } = req.params;
+    const { guardian_name, guardian_phone, relationship } = req.body;
+
+    if (!guardian_name || !guardian_phone) {
+        return res.status(400).json({ success: false, message: 'กรุณาระบุชื่อและเบอร์โทรผู้ปกครอง' });
+    }
+
+    try {
+        const userId = await lookupUserId(username);
+        if (userId === null) {
+            return res.status(404).json({ success: false, message: 'ไม่พบผู้ใช้นี้' });
+        }
+
+        await dbPool.execute(
+            'INSERT INTO guardians (user_id, guardian_name, guardian_phone, relationship) VALUES (?, ?, ?, ?)',
+            [userId, guardian_name, guardian_phone, relationship ?? null]
+        );
+
+        res.json({ success: true, message: 'บันทึกข้อมูลผู้ปกครองเรียบร้อย' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, message: 'เซิร์ฟเวอร์ขัดข้อง' });
+    }
+});
+
+app.delete('/api/guardians/:id', attachGuardianOwner, requireSelfOrAdmin, async (req, res) => {
+    const { id } = req.params;
+
+    try {
+        const [result] = await dbPool.execute(
+            'DELETE FROM guardians WHERE id = ?',
+            [id]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ success: false, message: 'ไม่พบข้อมูลผู้ปกครองนี้' });
+        }
+
+        res.json({ success: true, message: 'ลบข้อมูลผู้ปกครองเรียบร้อย' });
     } catch (error) {
         console.error(error);
         res.status(500).json({ success: false, message: 'เซิร์ฟเวอร์ขัดข้อง' });
