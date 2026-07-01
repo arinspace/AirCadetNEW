@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายงานสถานะกำลังพล 5 ชั้นปี - AirCadet-Connect</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            50: '#f0f4f8',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                        },
+                        gold: {
+                            500: '#d97706',
+                            600: '#b45309',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Kanit', 'Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at 100% 0%, rgba(217, 119, 6, 0.04) 0%, transparent 35%),
+                        radial-gradient(circle at 0% 100%, rgba(15, 23, 42, 0.04) 0%, transparent 40%),
+                        #f8fafc;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 pb-12">
+
+    <!-- NAVBAR -->
+    <header class="bg-navy-900 text-white shadow-xl sticky top-0 z-40 border-b border-gold-500/20">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="dashboard.html" class="flex items-center space-x-3 hover:opacity-90 transition">
+                <div class="bg-gold-500 text-white p-2.5 rounded-xl shadow-lg">
+                    <i class="fa-solid fa-chevron-left text-lg"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold tracking-wider block leading-none">กลับหน้าหลัก</span>
+                    <span class="text-[10px] text-gold-500 uppercase tracking-widest font-semibold">AirCadet-Connect</span>
+                </div>
+            </a>
+            <div class="text-right">
+                <p id="nav-user-name" class="font-medium text-sm text-slate-200">นนอ. แสนดี</p>
+                <p id="nav-user-unit" class="text-[11px] text-gold-500">ปีที่ 3 • กองพันที่ 1</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 mt-8">
+
+        <!-- แถบเตือนขอบเขตสิทธิ์ความปลอดภัย -->
+        <div class="bg-navy-900 text-white p-4 rounded-3xl border border-gold-500/30 shadow-md mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+            <div>
+                <h2 class="text-sm font-semibold text-gold-500 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    ขอบเขตการรักษาความปลอดภัยของข้อมูล
+                </h2>
+                <p class="text-xs text-slate-300 mt-1" id="security-scope-text">
+                    กำลังดึงข้อมูลระดับความมั่นคง...
+                </p>
+            </div>
+            <!-- ปุ่มสับสลับสำหรับ ปี 5 หรือ Admin (จะถูกซ่อนถ้าเป็นชั้นปี 1-4) -->
+            <div id="year5-admin-control" class="hidden flex items-center gap-2 bg-slate-800/80 p-1.5 rounded-2xl border border-slate-700">
+                <span class="text-[11px] text-slate-300 px-2 font-medium">มุมมองกำลังพล:</span>
+                <button id="view-own-btn" onclick="switchView('own')" class="bg-gold-500 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition">
+                    เฉพาะกองพันตนเอง
+                </button>
+                <button id="view-all-btn" onclick="switchView('all')" class="text-slate-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition">
+                    ทุกกองพัน (ชั้นปี 5/Admin)
+                </button>
+            </div>
+        </div>
+
+        <!-- กล่องสถิติยอดรวมทั้งรุ่น (ดูได้ทุกคน เฉพาะรุ่นปีของตนเอง) -->
+        <section class="bg-gradient-to-r from-amber-600 to-gold-500 text-white rounded-3xl p-6 shadow-xl mb-8 border border-amber-400/20">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-users"></i>
+                    สถานะยอดรวมในรุ่นของท่าน: <span id="cohort-title" class="underline decoration-white underline-offset-4">ชั้นปีที่ -</span>
+                </h3>
+                <span class="bg-white/20 text-xs px-3 py-1 rounded-full font-semibold">อัปเดตเรียลไทม์ (ทุกกองพัน)</span>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white/10 p-4 rounded-2xl text-center">
+                    <p class="text-xs text-amber-100 font-light">ยอดรวมทั้งรุ่น</p>
+                    <p id="cohort-total" class="text-2xl font-bold mt-1">0</p>
+                </div>
+                <div class="bg-white/10 p-4 rounded-2xl text-center border border-green-400/30">
+                    <p class="text-xs text-green-200 font-light">ปฏิบัติหน้าที่ปกติ</p>
+                    <p id="cohort-normal" class="text-2xl font-bold mt-1 text-green-200">0</p>
+                </div>
+                <div class="bg-white/10 p-4 rounded-2xl text-center">
+                    <p class="text-xs text-amber-200 font-light">ยอดลา / ป่วย</p>
+                    <p id="cohort-leave" class="text-2xl font-bold mt-1">0</p>
+                </div>
+                <div class="bg-white/10 p-4 rounded-2xl text-center border border-red-400/30">
+                    <p class="text-xs text-red-200 font-light">ยอดขาด</p>
+                    <p id="cohort-absent" class="text-2xl font-bold mt-1 text-red-300">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- แท็บสลับดูแต่ละชั้นปีการศึกษา 1 - 5 (สลายแรงกดดัน แยกดูได้สบายตา) -->
+        <section class="mb-6">
+            <div class="flex flex-wrap gap-2 bg-white p-2 border border-slate-100 rounded-3xl shadow-sm">
+                <button onclick="changeYearTab(1)" id="tab-1" class="flex-1 py-3 px-4 text-center text-sm font-semibold rounded-2xl hover:bg-slate-50 transition min-w-[80px]">ปี 1</button>
+                <button onclick="changeYearTab(2)" id="tab-2" class="flex-1 py-3 px-4 text-center text-sm font-semibold rounded-2xl hover:bg-slate-50 transition min-w-[80px]">ปี 2</button>
+                <button onclick="changeYearTab(3)" id="tab-3" class="flex-1 py-3 px-4 text-center text-sm font-semibold rounded-2xl hover:bg-slate-50 transition min-w-[80px]">ปี 3</button>
+                <button onclick="changeYearTab(4)" id="tab-4" class="flex-1 py-3 px-4 text-center text-sm font-semibold rounded-2xl hover:bg-slate-50 transition min-w-[80px]">ปี 4</button>
+                <button onclick="changeYearTab(5)" id="tab-5" class="flex-1 py-3 px-4 text-center text-sm font-semibold rounded-2xl hover:bg-slate-50 transition min-w-[80px]">ปี 5</button>
+            </div>
+        </section>
+
+        <!-- สถิติกองพันปัจจุบันที่กำลังแสดงผล -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm text-center">
+                <span class="text-xs text-slate-400 font-semibold block">ยอดกำลังพลทั้งหมด</span>
+                <span id="stat-total" class="text-2xl font-bold text-navy-900 mt-1 block">0</span>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm text-center">
+                <span class="text-xs text-slate-400 font-semibold block text-green-600">ปกติ (เข้าเรียน/ฝึก)</span>
+                <span id="stat-normal" class="text-2xl font-bold text-green-600 mt-1 block">0</span>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm text-center">
+                <span class="text-xs text-slate-400 font-semibold block text-blue-500">ป่วย / ลา</span>
+                <span id="stat-leave" class="text-2xl font-bold text-blue-500 mt-1 block">0</span>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm text-center">
+                <span class="text-xs text-slate-400 font-semibold block text-red-500">ขาด</span>
+                <span id="stat-absent" class="text-2xl font-bold text-red-500 mt-1 block">0</span>
+            </div>
+        </section>
+
+        <!-- ตารางแสดงรายชื่อกำลังพล -->
+        <section class="bg-white rounded-3xl border border-slate-100 shadow-md p-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                <div>
+                    <h3 class="font-bold text-lg text-navy-900 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-gold-500"></i>
+                        รายชื่อกำลังพล <span id="current-display-unit-title">กองพันที่ 1</span>
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1">แสดงผลเฉพาะผู้ที่ได้รับอนุมัติในระบบและอยู่ในเกณฑ์ความปลอดภัยของท่าน</p>
+                </div>
+                <div class="relative w-full sm:w-64">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+                    <input type="text" id="search-cadet" onkeyup="filterCadets()" placeholder="พิมพ์ชื่อเพื่อค้นหาเร็ว..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-gold-500">
+                </div>
+            </div>
+
+            <div id="cadets-table-container" class="space-y-3">
+                <!-- รายชื่อ นนอ. จะถูกเรนเดอร์ตรงนี้ -->
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL: หน้าต่างแก้ไขสถานะระดับ Admin -->
+    <div id="edit-status-modal" class="fixed inset-0 bg-navy-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl transform scale-95 transition-transform duration-300">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-4">
+                <h3 class="font-bold text-lg text-navy-900 flex items-center gap-2">
+                    <i class="fa-solid fa-user-pen text-gold-500"></i>
+                    แก้ไขสถานะกำลังพลประจำวัน
+                </h3>
+                <button onclick="closeEditModal()" class="text-slate-400 hover:text-navy-900 transition text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">ชื่อกำลังพล</p>
+                    <p id="edit-target-name" class="font-semibold text-navy-900 text-base mt-1">นนอ. สมปอง แซ่ลี้</p>
+                    <p id="edit-target-unit" class="text-xs text-slate-400">กองร้อยที่ 1 • ชั้นปีที่ 3</p>
+                </div>
+
+                <div>
+                    <label class="block text-slate-500 text-xs font-semibold mb-2">เลือกสถานะปฏิบัติราชการประจำวัน</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="setSelectedStatus('ปกติ')" id="status-opt-ปกติ" class="status-option-btn py-3 px-4 rounded-xl border border-slate-200 text-sm font-semibold transition hover:bg-slate-50">
+                            🟢 ปกติ (เข้าชั้นเรียน)
+                        </button>
+                        <button onclick="setSelectedStatus('ลา')" id="status-opt-ลา" class="status-option-btn py-3 px-4 rounded-xl border border-slate-200 text-sm font-semibold transition hover:bg-slate-50">
+                            🔵 ลากิจ/พักผ่อน
+                        </button>
+                        <button onclick="setSelectedStatus('ป่วย')" id="status-opt-ป่วย" class="status-option-btn py-3 px-4 rounded-xl border border-slate-200 text-sm font-semibold transition hover:bg-slate-50">
+                            🟡 ป่วย (พักฟื้นโรงพยาบาล)
+                        </button>
+                        <button onclick="setSelectedStatus('ขาด')" id="status-opt-ขาด" class="status-option-btn py-3 px-4 rounded-xl border border-slate-200 text-sm font-semibold transition hover:bg-slate-50">
+                            🔴 ขาด (ไม่สามารถเช็คยอด)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mt-6 pt-4 border-t border-slate-100">
+                <button onclick="closeEditModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 rounded-2xl transition text-sm">
+                    ยกเลิก
+                </button>
+                <button onclick="saveStatusChange()" class="w-full bg-navy-900 hover:bg-navy-800 text-white font-semibold py-3 rounded-2xl shadow-lg shadow-navy-900/20 transition text-sm">
+                    บันทึกการสั่งการ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+let currentUser = null;
+let selectedYearTab = 1;
+let globalViewMode = 'own';
+let editingCadetUsername = null;
+let allCadetsCache = [];
+
+document.addEventListener("DOMContentLoaded", async () => {
+    const mockUserStr = localStorage.getItem('mockUser');
+    if (!mockUserStr) {
+        window.location.href = 'login.html';
+        return;
+    }
+
+    currentUser = JSON.parse(mockUserStr);
+
+    if (!currentUser.year) currentUser.year = 3;
+
+    // ✅ แก้ BUG-06: ใช้ field จริงจาก API (department) แทน company ที่ไม่มีจริง
+    const dept = currentUser.department || '';
+    currentUser.battalion = (dept === "กองร้อยที่ 1" || dept === "กองร้อยที่ 2") ? "กองพันที่ 1" : "กองพันที่ 2";
+
+    applyNavbarAndPermissions();
+
+    // ✅ แก้ BUG-08: โหลดกำลังพลจริงจาก backend แทน mock data
+    await loadCadetsFromServer();
+
+    selectedYearTab = currentUser.year || 1;
+    changeYearTab(selectedYearTab);
+});
+
+// ✅ ใหม่: ดึงข้อมูลกำลังพลจริงจาก /api/users/search
+async function loadCadetsFromServer() {
+    try {
+        const response = await fetch('/api/users/search');
+        const data = await response.json();
+
+        if (data.success) {
+            allCadetsCache = data.users
+                .filter(u => u.approved && u.role !== 'admin')
+                .map(u => {
+                    const d = u.department || '';
+                    const battalion = (d === "กองร้อยที่ 1" || d === "กองร้อยที่ 2") ? "กองพันที่ 1" : "กองพันที่ 2";
+                    return {
+                        username: u.username,
+                        rank: u.rank_title || 'นนอ.',
+                        firstName: u.first_name,
+                        lastName: u.last_name,
+                        company: d,
+                        battalion: battalion,
+                        year: parseInt(u.year) || 1,
+                        status: u.current_status || 'ปกติ'
+                    };
+                });
+        } else {
+            allCadetsCache = [];
+        }
+    } catch (error) {
+        console.error('ไม่สามารถโหลดข้อมูลกำลังพลจากเซิร์ฟเวอร์ได้:', error);
+        allCadetsCache = [];
+    }
+}
+
+function getAllCadets() {
+    return allCadetsCache;
+}
+
+// ✅ แก้ BUG-07: ใช้ field จริงจาก API (rank_title, first_name, last_name)
+function applyNavbarAndPermissions() {
+    const fullName = `${currentUser.rank_title || 'นนอ.'} ${currentUser.first_name} ${currentUser.last_name}`;
+    const userBattalion = currentUser.battalion || 'กองพันที่ 1';
+    const userYear = currentUser.year || 3;
+
+    document.getElementById('nav-user-name').innerText = fullName;
+    document.getElementById('nav-user-unit').innerText = `ชั้นปีที่ ${userYear} • ${userBattalion}`;
+
+    const securityScopeText = document.getElementById('security-scope-text');
+    const toggleControl = document.getElementById('year5-admin-control');
+
+    if (parseInt(userYear) === 5 || currentUser.role === 'admin') {
+        securityScopeText.innerHTML = `🛡️ สิทธิ์ชั้นปีที่ 5 หรือผู้ดูแลระบบ: ท่านได้รับอนุญาตให้สับสวิตช์เพื่อ **ดูข้อมูลกำลังพลแบบรวมทุกกองพัน** ได้เพื่อการตรวจยอด`;
+        toggleControl.classList.remove('hidden');
+        globalViewMode = 'all';
+        switchView('all');
+    } else {
+        securityScopeText.innerHTML = `🔒 จำกัดความปลอดภัย: ท่านมีสิทธิ์ดูรายชื่อและยอดกำลังพลเฉพาะใน **"${userBattalion}"** เท่านั้น และสามารถดูรายงานยอดรวมทั้งรุ่น (ชั้นปีที่ ${userYear}) ข้ามกองพันได้ผ่านแผงสรุปด้านบน`;
+        toggleControl.classList.add('hidden');
+        globalViewMode = 'own';
+    }
+}
+
+function switchView(mode) {
+    globalViewMode = mode;
+    const ownBtn = document.getElementById('view-own-btn');
+    const allBtn = document.getElementById('view-all-btn');
+
+    if (mode === 'own') {
+        ownBtn.className = "bg-gold-500 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition shadow";
+        allBtn.className = "text-slate-400 hover:text-navy-900 text-xs font-semibold px-3 py-1.5 rounded-xl transition";
+    } else {
+        allBtn.className = "bg-gold-500 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition shadow";
+        ownBtn.className = "text-slate-400 hover:text-navy-900 text-xs font-semibold px-3 py-1.5 rounded-xl transition";
+    }
+
+    refreshDisplay();
+}
+
+function changeYearTab(yearNum) {
+    selectedYearTab = yearNum;
+
+    for (let i = 1; i <= 5; i++) {
+        const tab = document.getElementById(`tab-${i}`);
+        if (i === yearNum) {
+            tab.className = "flex-1 py-3 px-4 text-center text-sm font-semibold rounded-2xl bg-navy-900 text-white transition shadow";
+        } else {
+            tab.className = "flex-1 py-3 px-4 text-center text-sm font-semibold rounded-2xl text-slate-500 hover:text-navy-900 hover:bg-slate-50 transition";
+        }
+    }
+
+    refreshDisplay();
+}
+
+function refreshDisplay() {
+    const allCadets = getAllCadets();
+    const userYear = parseInt(currentUser.year) || 3;
+    const userBattalion = currentUser.battalion || 'กองพันที่ 1';
+
+    const cohortCadets = allCadets.filter(c => c.year === userYear);
+    const cohortTotal = cohortCadets.length;
+    const cohortNormal = cohortCadets.filter(c => c.status === 'ปกติ').length;
+    const cohortLeave = cohortCadets.filter(c => c.status === 'ลา' || c.status === 'ป่วย').length;
+    const cohortAbsent = cohortCadets.filter(c => c.status === 'ขาด').length;
+
+    document.getElementById('cohort-title').innerText = `ชั้นปีที่ ${userYear} (ร่วมรุ่น)`;
+    document.getElementById('cohort-total').innerText = cohortTotal;
+    document.getElementById('cohort-normal').innerText = cohortNormal;
+    document.getElementById('cohort-leave').innerText = cohortLeave;
+    document.getElementById('cohort-absent').innerText = cohortAbsent;
+
+    let targetCadets = allCadets.filter(c => c.year === selectedYearTab);
+
+    if (globalViewMode === 'own') {
+        targetCadets = targetCadets.filter(c => c.battalion === userBattalion);
+        document.getElementById('current-display-unit-title').innerText = `${userBattalion} (ชั้นปีที่ ${selectedYearTab})`;
+    } else {
+        document.getElementById('current-display-unit-title').innerText = `ทุกกองพันรวมกัน (ชั้นปีที่ ${selectedYearTab})`;
+    }
+
+    const sTotal = targetCadets.length;
+    const sNormal = targetCadets.filter(c => c.status === 'ปกติ').length;
+    const sLeave = targetCadets.filter(c => c.status === 'ลา' || c.status === 'ป่วย').length;
+    const sAbsent = targetCadets.filter(c => c.status === 'ขาด').length;
+
+    document.getElementById('stat-total').innerText = sTotal;
+    document.getElementById('stat-normal').innerText = sNormal;
+    document.getElementById('stat-leave').innerText = sLeave;
+    document.getElementById('stat-absent').innerText = sAbsent;
+
+    const tableContainer = document.getElementById('cadets-table-container');
+    tableContainer.innerHTML = '';
+
+    if (targetCadets.length === 0) {
+        tableContainer.innerHTML = `<p class="text-slate-400 text-sm py-8 text-center">ไม่มีข้อมูลกำลังพลในกลุ่มเงื่อนไขนี้</p>`;
+        return;
+    }
+
+    targetCadets.forEach(cadet => {
+        let badgeClass = '';
+        if (cadet.status === 'ปกติ') badgeClass = 'bg-green-100 text-green-800 border-green-200';
+        else if (cadet.status === 'ลา') badgeClass = 'bg-blue-100 text-blue-800 border-blue-200';
+        else if (cadet.status === 'ป่วย') badgeClass = 'bg-amber-100 text-amber-800 border-amber-200';
+        else badgeClass = 'bg-red-100 text-red-800 border-red-200';
+
+        const isEditable = currentUser.role === 'admin';
+        const actionButton = isEditable ? `
+            <button onclick="openEditModal('${cadet.username}', '${cadet.firstName}', '${cadet.lastName}', '${cadet.company}', ${cadet.year})" class="bg-slate-100 hover:bg-navy-900 hover:text-white text-navy-900 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 transition">
+                <i class="fa-solid fa-user-pen mr-1"></i> อัปเดตสถานะ
+            </button>
+        ` : `<span class="text-[11px] text-slate-400 italic font-light"><i class="fa-solid fa-lock"></i> ดูสิทธิ์กำลังพล</span>`;
+
+        const tableRow = `
+            <div class="cadet-item-card flex flex-col sm:flex-row justify-between items-start sm:items-center bg-slate-50 hover:bg-slate-100/50 p-4 rounded-2xl border border-slate-100 transition duration-200 gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="h-10 w-10 rounded-full bg-navy-900 text-white flex items-center justify-center font-bold text-sm">
+                        ${cadet.firstName.charAt(0)}
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-navy-900 text-sm">${cadet.rank || 'นนอ.'} ${cadet.firstName} ${cadet.lastName}</h4>
+                        <p class="text-xs text-slate-400 mt-0.5">${cadet.battalion} • ${cadet.company} • ปีที่ ${cadet.year}</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                    <span class="border px-3 py-1 rounded-full text-xs font-semibold ${badgeClass}">
+                        ${cadet.status}
+                    </span>
+                    ${actionButton}
+                </div>
+            </div>
+        `;
+        tableContainer.innerHTML += tableRow;
+    });
+}
+
+function filterCadets() {
+    const keyword = document.getElementById('search-cadet').value.toLowerCase();
+    const cards = document.querySelectorAll('.cadet-item-card');
+
+    cards.forEach(card => {
+        const text = card.innerText.toLowerCase();
+        card.style.display = text.includes(keyword) ? 'flex' : 'none';
+    });
+}
+
+let tempSelectedStatus = 'ปกติ';
+
+function openEditModal(username, fName, lName, company, year) {
+    editingCadetUsername = username;
+    document.getElementById('edit-target-name').innerText = `นนอ. ${fName} ${lName}`;
+    document.getElementById('edit-target-unit').innerText = `${company} • ชั้นปีที่ ${year}`;
+
+    const allCadets = getAllCadets();
+    const currentC = allCadets.find(c => c.username === username);
+    tempSelectedStatus = currentC ? currentC.status : 'ปกติ';
+
+    updateSelectedStatusUI();
+    document.getElementById('edit-status-modal').classList.remove('hidden');
+}
+
+function setSelectedStatus(status) {
+    tempSelectedStatus = status;
+    updateSelectedStatusUI();
+}
+
+function updateSelectedStatusUI() {
+    const states = ['ปกติ', 'ลา', 'ป่วย', 'ขาด'];
+    states.forEach(s => {
+        const btn = document.getElementById(`status-opt-${s}`);
+        if (s === tempSelectedStatus) {
+            if (s === 'ปกติ') btn.className = "py-3 px-4 rounded-xl border-2 border-green-500 bg-green-50 text-green-700 text-sm font-semibold transition text-center shadow-sm";
+            else if (s === 'ลา') btn.className = "py-3 px-4 rounded-xl border-2 border-blue-500 bg-blue-50 text-blue-700 text-sm font-semibold transition text-center shadow-sm";
+            else if (s === 'ป่วย') btn.className = "py-3 px-4 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-700 text-sm font-semibold transition text-center shadow-sm";
+            else btn.className = "py-3 px-4 rounded-xl border-2 border-red-500 bg-red-50 text-red-700 text-sm font-semibold transition text-center shadow-sm";
+        } else {
+            btn.className = "py-3 px-4 rounded-xl border border-slate-200 text-slate-500 text-sm font-semibold transition hover:bg-slate-50 text-center";
+        }
+    });
+}
+
+// ✅ แก้ BUG-08 ต่อเนื่อง: บันทึกสถานะไป backend จริง แทน localStorage
+async function saveStatusChange() {
+    if (!editingCadetUsername) return;
+
+    try {
+        const response = await fetch(`/api/users/${editingCadetUsername}/status`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-username': currentUser.username
+            },
+            body: JSON.stringify({ current_status: tempSelectedStatus })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            alert(data.message || 'บันทึกสถานะไม่สำเร็จ');
+            return;
+        }
+
+        closeEditModal();
+        await loadCadetsFromServer();
+        refreshDisplay();
+    } catch (error) {
+        console.error(error);
+        alert('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์');
+    }
+}
+
+function closeEditModal() {
+    document.getElementById('edit-status-modal').classList.add('hidden');
+    editingCadetUsername = null;
+}
+    </script>
+</body>
+</html>

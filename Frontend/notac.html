@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>การข่าว</title>
+  <style>
+    :root {
+      --ink: #142033;
+      --muted: #667085;
+      --line: #d9e1ec;
+      --paper: #f7f9fc;
+      --white: #ffffff;
+      --navy: #1d3557;
+      --green: #1f7a5a;
+      --gold: #c58b2b;
+      --red: #b83f3f;
+      --shadow: 0 18px 46px rgba(20, 32, 51, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, "Noto Sans Thai", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .topbar {
+      background: var(--navy);
+      color: var(--white);
+      border-bottom: 4px solid var(--gold);
+    }
+
+    .nav {
+      width: min(1180px, calc(100% - 32px));
+      min-height: 74px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0 12%, #c58b2b 13% 33%, #1f7a5a 34% 56%, #1d3557 57%);
+      box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.2);
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 1.05rem;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .brand-text span {
+      display: block;
+      color: rgba(255, 255, 255, 0.76);
+      font-size: 0.84rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-links a {
+      padding: 9px 12px;
+      border-radius: 6px;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 0.92rem;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+    }
+
+    .hero {
+      background:
+        linear-gradient(90deg, rgba(29, 53, 87, 0.94), rgba(31, 122, 90, 0.82)),
+        url("https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1800&q=80");
+      background-size: cover;
+      background-position: center;
+      color: var(--white);
+    }
+
+    .hero-inner {
+      width: min(1180px, calc(100% - 32px));
+      min-height: 360px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) 360px;
+      gap: 32px;
+      align-items: center;
+      padding: 46px 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: 0.86rem;
+    }
+
+    h1 {
+      max-width: 780px;
+      margin: 16px 0 12px;
+      font-size: clamp(2rem, 4.8vw, 4.2rem);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.84);
+      font-size: 1.05rem;
+    }
+
+    .quick-panel {
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .quick-panel header {
+      padding: 16px 18px;
+      background: #eef4f1;
+      border-bottom: 1px solid var(--line);
+      font-weight: 700;
+    }
+
+    .quick-list {
+      display: grid;
+      gap: 1px;
+      background: var(--line);
+    }
+
+    .quick-list a {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 18px;
+      background: var(--white);
+    }
+
+    .quick-list a:hover {
+      background: #f8fbff;
+    }
+
+    .icon {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .icon.blue { background: var(--navy); }
+    .icon.green { background: var(--green); }
+    .icon.gold { background: var(--gold); }
+    .icon.red { background: var(--red); }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 34px auto 52px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.25;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(20, 32, 51, 0.06);
+      overflow: hidden;
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    .notice-list,
+    .news-list,
+    .manual-list {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .notice-item {
+      display: grid;
+      grid-template-columns: 86px 1fr;
+      gap: 14px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfe;
+    }
+
+    .time {
+      display: grid;
+      place-items: center;
+      min-height: 64px;
+      border-radius: 7px;
+      background: #edf3fb;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .item-title {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .item-meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #eef4f1;
+      color: var(--green);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .news-item,
+    .manual-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .news-item:first-child,
+    .manual-item:first-child {
+      padding-top: 0;
+    }
+
+    .news-item:last-child,
+    .manual-item:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .day-name,
+    .date-cell {
+      min-height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      font-size: 0.9rem;
+    }
+
+    .day-name {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .date-cell {
+      border: 1px solid var(--line);
+      background: #fbfcfe;
+      position: relative;
+    }
+
+    .date-cell.muted {
+      color: #a5adba;
+      background: #f1f4f8;
+    }
+
+    .date-cell.event {
+      color: var(--white);
+      background: var(--green);
+      border-color: var(--green);
+      font-weight: 700;
+    }
+
+    .event-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .event-row {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 8px;
+      background: #f6f8fb;
+      border: 1px solid var(--line);
+    }
+
+    .event-date {
+      display: grid;
+      place-items: center;
+      height: 46px;
+      border-radius: 7px;
+      background: var(--navy);
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .manual-band {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .download-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 20px;
+      border-radius: 8px;
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    .download-box p {
+      margin: 4px 0 0;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--gold);
+      color: #171717;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .footer {
+      background: #111827;
+      color: rgba(255, 255, 255, 0.78);
+      padding: 24px 0;
+    }
+
+    .footer-inner {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 860px) {
+      .nav {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px 0;
+      }
+
+      .nav-links {
+        justify-content: flex-start;
+      }
+
+      .hero-inner,
+      .grid,
+      .manual-band {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-inner {
+        min-height: auto;
+      }
+
+      .quick-panel {
+        max-width: 520px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .brand-text strong {
+        white-space: normal;
+      }
+
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .notice-item {
+        grid-template-columns: 1fr;
+      }
+
+      .time {
+        place-items: start;
+        min-height: auto;
+        padding: 8px 10px;
+      }
+
+      .calendar {
+        gap: 4px;
+      }
+
+      .day-name,
+      .date-cell {
+        min-height: 36px;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav" aria-label="เมนูหลัก">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">
+          <strong>ศูนย์ข้อมูล นนอ.</strong>
+          <span>กรม.นนอ.รอ.รร.นนก.</span>
+        </span>
+      </a>
+      <div class="nav-links">
+        <a href="#notac">Notac ประจำวัน</a>
+        <a href="#news">ข่าวสาร</a>
+        <a href="#calendar">ปฏิทิน</a>
+        <a href="#manual">คู่มือนนอ.</a>
+      </div>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="eyebrow">ข้อมูลกลางสำหรับ นนอ. และกำลังพล</span>
+        <h1>ติดตามประกาศ ตารางกิจกรรม และคู่มือฉบับล่าสุดในที่เดียว</h1>
+        <p>หน้าเว็บสำหรับรวบรวม Notac ประจำวัน ข่าวสำคัญ ปฏิทินกรม และเอกสารคู่มือ เพื่อให้ค้นหาข้อมูลที่ต้องใช้ประจำได้รวดเร็วขึ้น</p>
+      </div>
+
+      <aside class="quick-panel" aria-label="ทางลัด">
+        <header>ทางลัดข้อมูลสำคัญ</header>
+        <div class="quick-list">
+          <a href="#notac"><span class="icon blue">N</span><span>อ่าน Notac วันนี้</span></a>
+          <a href="#news"><span class="icon red">!</span><span>ประกาศเร่งด่วน</span></a>
+          <a href="#calendar"><span class="icon green">31</span><span>ดูปฏิทินกิจกรรม</span></a>
+          <a href="#manual"><span class="icon gold">PDF</span><span>ดาวน์โหลดคู่มือ นนอ.</span></a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <main>
+    <section id="notac">
+      <div class="section-head">
+        <div>
+          <h2>Notac ประจำวัน</h2>
+          <p>รายการแจ้งเตือนและภารกิจประจำวันที่ควรตรวจสอบก่อนเริ่มงาน</p>
+        </div>
+        <span class="badge">อัปเดตล่าสุดวันนี้</span>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <ul class="notice-list">
+            <li class="notice-item">
+              <span class="time">07:30</span>
+              <span>
+                <strong class="item-title">รวมแถวตรวจยอดกำลังพลประจำวัน</strong>
+                <span class="item-meta">พื้นที่หน้ากองบังคับการ แต่งกายตามระเบียบประจำวัน</span>
+              </span>
+            </li>
+            <li class="notice-item">
+              <span class="time">10:00</span>
+              <span>
+                <strong class="item-title">ประชุมชี้แจงแนวทางการปฏิบัติประจำสัปดาห์</strong>
+                <span class="item-meta">ห้องประชุมหลัก ผู้เกี่ยวข้องเข้าร่วมตามรายชื่อ</span>
+              </span>
+            </li>
+            <li class="notice-item">
+              <span class="time">13:30</span>
+              <span>
+                <strong class="item-title">ส่งรายงานสรุปผลการปฏิบัติงาน</strong>
+                <span class="item-meta">ส่งผ่านช่องทางที่กำหนดภายในเวลา 16:00 น.</span>
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid" style="margin-top: 24px;">
+      <section id="news">
+        <div class="section-head">
+          <div>
+            <h2>ประกาศและข่าวสารสำคัญ</h2>
+            <p>ข่าวประชาสัมพันธ์และเรื่องที่ต้องติดตาม</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <ul class="news-list">
+              <li class="news-item">
+                <span class="badge">สำคัญ</span>
+                <strong class="item-title">แจ้งกำหนดการตรวจความพร้อมประจำเดือน</strong>
+                <span class="item-meta">โปรดตรวจสอบเอกสารและความพร้อมของหน่วยก่อนวันประเมิน</span>
+              </li>
+              <li class="news-item">
+                <span class="badge">ข่าวสาร</span>
+                <strong class="item-title">ปรับปรุงช่องทางติดต่อฝ่ายอำนวยการ</strong>
+                <span class="item-meta">เพิ่มแบบฟอร์มออนไลน์สำหรับคำร้องและการติดตามสถานะ</span>
+              </li>
+              <li class="news-item">
+                <span class="badge">อบรม</span>
+                <strong class="item-title">เปิดลงทะเบียนอบรมระเบียบปฏิบัติรุ่นใหม่</strong>
+                <span class="item-meta">รับสมัครตามจำนวนที่นั่งว่าง ลงทะเบียนภายในสัปดาห์นี้</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="calendar">
+        <div class="section-head">
+          <div>
+            <h2>ปฏิทิน กรม.นนอ.รอ.รร.นนก.</h2>
+            <p>ภาพรวมกำหนดการเดือนนี้</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <div class="calendar" aria-label="ปฏิทินเดือนนี้">
+              <span class="day-name">อา</span>
+              <span class="day-name">จ</span>
+              <span class="day-name">อ</span>
+              <span class="day-name">พ</span>
+              <span class="day-name">พฤ</span>
+              <span class="day-name">ศ</span>
+              <span class="day-name">ส</span>
+              <span class="date-cell muted">30</span>
+              <span class="date-cell">1</span>
+              <span class="date-cell">2</span>
+              <span class="date-cell event">3</span>
+              <span class="date-cell">4</span>
+              <span class="date-cell">5</span>
+              <span class="date-cell">6</span>
+              <span class="date-cell">7</span>
+              <span class="date-cell event">8</span>
+              <span class="date-cell">9</span>
+              <span class="date-cell">10</span>
+              <span class="date-cell">11</span>
+              <span class="date-cell event">12</span>
+              <span class="date-cell">13</span>
+              <span class="date-cell">14</span>
+              <span class="date-cell">15</span>
+              <span class="date-cell">16</span>
+              <span class="date-cell">17</span>
+              <span class="date-cell">18</span>
+              <span class="date-cell">19</span>
+              <span class="date-cell">20</span>
+              <span class="date-cell">21</span>
+              <span class="date-cell event">22</span>
+              <span class="date-cell">23</span>
+              <span class="date-cell">24</span>
+              <span class="date-cell">25</span>
+              <span class="date-cell">26</span>
+              <span class="date-cell">27</span>
+            </div>
+
+            <div class="event-list">
+              <div class="event-row">
+                <span class="event-date">03</span>
+                <span><strong class="item-title">ตรวจความพร้อม</strong><span class="item-meta">เวลา 09:00 น.</span></span>
+              </div>
+              <div class="event-row">
+                <span class="event-date">12</span>
+                <span><strong class="item-title">ประชุมประจำเดือน</strong><span class="item-meta">ห้องประชุมหลัก</span></span>
+              </div>
+              <div class="event-row">
+                <span class="event-date">22</span>
+                <span><strong class="item-title">ส่งรายงานสรุป</strong><span class="item-meta">ภายใน 16:00 น.</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="manual" class="manual-band">
+      <div>
+        <div class="section-head">
+          <div>
+            <h2>คู่มือนนอ.ฉบับปรับปรุงล่าสุด</h2>
+            <p>รวมเอกสารอ้างอิงและคู่มือที่ใช้บ่อย</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <ul class="manual-list">
+              <li class="manual-item">
+                <strong class="item-title">คู่มือ นนอ. ฉบับปรับปรุงล่าสุด</strong>
+                <span class="item-meta">เวอร์ชันล่าสุด พร้อมสารบัญและภาคผนวก</span>
+              </li>
+              <li class="manual-item">
+                <strong class="item-title">แนวทางปฏิบัติและระเบียบประจำวัน</strong>
+                <span class="item-meta">สรุปข้อปฏิบัติที่ใช้ในการดำเนินงานประจำ</span>
+              </li>
+              <li class="manual-item">
+                <strong class="item-title">แบบฟอร์มและเอกสารประกอบ</strong>
+                <span class="item-meta">รวมไฟล์สำหรับดาวน์โหลดและนำไปใช้งาน</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <aside class="download-box">
+        <div>
+          <span class="badge">PDF ล่าสุด</span>
+          <h2>คู่มือ นนอ.</h2>
+          <p>เพิ่มลิงก์ไฟล์จริงในปุ่มนี้ได้ทันทีเมื่อมีเอกสาร PDF พร้อมเผยแพร่</p>
+        </div>
+        <a class="button" href="#" aria-label="ดาวน์โหลดคู่มือ นนอ.">ดาวน์โหลดคู่มือ</a>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>ศูนย์ข้อมูล นนอ. กรม.นนอ.รอ.รร.นนก.</span>
+      <span>ติดต่อฝ่ายอำนวยการ | อัปเดตข้อมูลประจำวัน</span>
+    </div>
+  </footer>
+</body>
+</html>

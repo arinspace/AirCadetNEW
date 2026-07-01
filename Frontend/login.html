@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบ - AirCadet-Connect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { 50: '#f0f4f8', 900: '#0f172a', 800: '#1e293b' },
+                        gold: { 500: '#d97706', 600: '#b45309' }
+                    },
+                    fontFamily: { sans: ['Kanit', 'Poppins', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at 100% 0%, rgba(217, 119, 6, 0.05) 0%, transparent 40%),
+                        radial-gradient(circle at 0% 100%, rgba(15, 23, 42, 0.05) 0%, transparent 40%),
+                        #0f172a;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md bg-slate-900/60 backdrop-blur-md rounded-3xl p-8 border border-slate-800 shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-gold-500 to-amber-500"></div>
+
+        <div class="text-center mb-8">
+            <div class="inline-flex bg-gold-500 text-white p-3.5 rounded-2xl shadow-lg shadow-gold-500/20 mb-4">
+                <i class="fa-solid fa-jet-fighter text-2xl"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-white tracking-wide">AirCadet-Connect</h1>
+            <p class="text-slate-400 text-xs uppercase tracking-widest mt-1 font-semibold text-gold-500">Royal Thai Air Force</p>
+        </div>
+
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-5">
+            <div>
+                <label class="block text-slate-300 text-xs font-semibold mb-2 uppercase tracking-wider">Username (ชื่อผู้ใช้)</label>
+                <div class="relative">
+                    <i class="fa-solid fa-user absolute left-4 top-3.5 text-slate-500 text-sm"></i>
+                    <input type="text" id="username" required placeholder="พิมพ์ชื่อผู้ใช้งานของคุณ"
+                        class="w-full pl-11 pr-4 py-3 bg-slate-950/80 border border-slate-800 rounded-2xl text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent transition text-sm">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-slate-300 text-xs font-semibold mb-2 uppercase tracking-wider">Password (รหัสผ่าน)</label>
+                <div class="relative">
+                    <i class="fa-solid fa-lock absolute left-4 top-3.5 text-slate-500 text-sm"></i>
+                    <input type="password" id="password" required placeholder="••••••••"
+                        class="w-full pl-11 pr-4 py-3 bg-slate-950/80 border border-slate-800 rounded-2xl text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent transition text-sm">
+                </div>
+            </div>
+
+            <div id="error-box" class="bg-red-500/10 border border-red-500/25 text-red-400 p-3.5 rounded-2xl text-xs hidden flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-exclamation text-sm mt-0.5"></i>
+                <span id="error-message">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</span>
+            </div>
+
+            <button type="submit" id="submit-btn"
+                class="w-full bg-gradient-to-r from-gold-500 to-amber-600 hover:from-gold-600 hover:to-amber-700 text-white font-medium py-3.5 rounded-2xl shadow-lg shadow-gold-500/25 transition duration-300 flex justify-center items-center gap-2 text-sm">
+                <span id="btn-text">เข้าสู่ระบบความปลอดภัย</span>
+                <i id="btn-icon" class="fa-solid fa-arrow-right-to-bracket"></i>
+            </button>
+        </form>
+
+        <div class="text-center mt-6 pt-5 border-t border-slate-800/60">
+            <p class="text-xs text-slate-500">ยังไม่มีรายชื่อในกองร้อย?
+                <a href="add-user.html" class="text-gold-500 hover:text-gold-600 font-medium ml-1">ลงทะเบียนสมาชิกใหม่ที่นี่</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        async function handleLogin(event) {
+            event.preventDefault();
+
+            const usernameInput = document.getElementById('username').value.trim().toLowerCase();
+            const passwordInput = document.getElementById('password').value;
+            const errorBox      = document.getElementById('error-box');
+            const errorMessage  = document.getElementById('error-message');
+            const btnText       = document.getElementById('btn-text');
+            const btnIcon       = document.getElementById('btn-icon');
+
+            // ซ่อน error และแสดง loading
+            errorBox.classList.add('hidden');
+            btnText.textContent = 'กำลังตรวจสอบ...';
+            btnIcon.className   = 'fa-solid fa-spinner fa-spin';
+            document.getElementById('submit-btn').disabled = true;
+
+            const resetBtn = () => {
+                btnText.textContent = 'เข้าสู่ระบบความปลอดภัย';
+                btnIcon.className   = 'fa-solid fa-arrow-right-to-bracket';
+                document.getElementById('submit-btn').disabled = false;
+            };
+
+            try {
+                // ใช้ relative path แทน absolute localhost:5000
+                // ทำให้ใน Docker, nginx (proxy_pass /api/ -> backend) จัดการ routing ได้ถูกต้อง
+                // และยังใช้งานได้ตอน dev เพราะ browser จะ resolve เป็น origin ของหน้าเว็บเอง
+                const response = await fetch('/api/login', {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({ username: usernameInput, password: passwordInput })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    /*
+                     * ✅ บันทึกใน key 'mockUser' เพียง key เดียว
+                     *    ให้ตรงกับที่ dashboard.html อ่าน
+                     *    และล้าง key เก่า 'userData' ออกด้วยเผื่อค้างอยู่
+                     */
+                    localStorage.removeItem('userData');
+                    localStorage.setItem('mockUser', JSON.stringify(result.user));
+
+                    // redirect ไป dashboard
+                    window.location.href = 'dashboard.html';
+                } else {
+                    resetBtn();
+                    errorMessage.innerText = result.message || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+                    errorBox.classList.remove('hidden');
+                }
+
+            } catch (error) {
+                console.error('Login Error:', error);
+                resetBtn();
+                errorMessage.innerHTML =
+                    `<strong>❌ ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้:</strong> ` +
+                    `กรุณาตรวจสอบว่า backend ทำงานอยู่ และ nginx proxy /api/ ไปยัง backend ถูกต้อง`;
+                errorBox.classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

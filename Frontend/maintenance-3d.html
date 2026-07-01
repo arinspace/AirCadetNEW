@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบแจ้งซ่อมบำรุงกองพัน 3 มิติ (Smart Glow)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        body { background-color: #0B132B; color: #FFFFFF; font-family: 'Sarabun', sans-serif; }
+        #canvas-container { width: 100%; height: 55vh; background: radial-gradient(circle, #1C2541 0%, #0B132B 100%); }
+    </style>
+</head>
+<body class="bg-[#0B132B] min-h-screen pb-12">
+
+    <nav class="bg-[#1C2541] border-b border-yellow-500/30 p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold text-yellow-400 flex items-center gap-2">
+                <i class="fa-solid fa-satellite-dish animate-pulse"></i> ระบบภูมิสารสนเทศแจ้งซ่อมบำรุงกองพัน 3 มิติ (3D Tactical Maintenance)
+            </h1>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-4 grid grid-cols-1 lg:grid-cols-3 gap-6 mt-4">
+        <div class="lg:col-span-2 bg-[#1C2541]/50 rounded-xl p-4 border border-white/10 shadow-2xl relative">
+            <div class="absolute top-6 left-6 z-10 bg-black/70 backdrop-blur p-3 rounded-lg border border-yellow-500/20 text-xs space-y-1">
+                <p class="text-yellow-400 font-bold mb-1"><i class="fa-solid fa-circle-info"></i> ดัชนีสีสถานะอาคาร:</p>
+                <p class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span> สีน้ำเงิน/ทอง = อาคารปกติ</p>
+                <p class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block animate-ping"></span> ไฟส้มกะพริบ = มีเคสแจ้งซ่อม (ด่วน)</p>
+                <p class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block animate-ping"></span> ไฟแดงกะพริบ = เคสวิกฤต (ด่วนที่สุด)</p>
+                <p class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> ไฟเขียวค้าง = ช่างแก้ไขเสร็จสิ้น</p>
+            </div>
+            
+            <div id="canvas-container" class="rounded-lg overflow-hidden border border-white/5"></div>
+        </div>
+
+        <div class="bg-[#1C2541] rounded-xl p-6 border border-yellow-500/20 shadow-2xl flex flex-col justify-between">
+            <div>
+                <h2 class="text-xl font-bold text-yellow-400 border-b border-white/10 pb-3 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-file-medical"></i> เปิดใบงานแจ้งซ่อม
+                </h2>
+
+                <div id="selected-building-card" class="bg-blue-950/40 p-4 rounded-lg border border-blue-500/30 mb-4">
+                    <p class="text-gray-400 text-xs uppercase tracking-wider">เป้าหมายที่เลือกตรวจพบ:</p>
+                    <h3 id="building-name" class="text-lg font-bold text-white mt-1">💡 กรุณาคลิกเลือกอาคารในแผนที่ 3D</h3>
+                    <p id="building-status" class="text-sm text-gray-400 mt-1">คลิกที่ตึกเพื่อระบุพิกัดความเสียหาย</p>
+                </div>
+
+                <form id="maintenance-form" class="space-y-4 hidden">
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">หมวดหมู่ความเสียหาย</label>
+                        <select id="repair-category" class="w-full bg-[#0B132B] border border-white/20 rounded p-2.5 text-white focus:border-yellow-400" required>
+                            <option value="ระบบไฟฟ้า">💡 ระบบไฟฟ้า / ไฟส่องสว่าง</option>
+                            <option value="ระบบประปา">🚰 ระบบประปา / สุขาภิบาล</option>
+                            <option value="โครงสร้างอาคาร">🧱 หลังคารั่ว / ประตูหน้าต่างชำรุด</option>
+                            <option value="เครื่องปรับอากาศ">❄️ เครื่องปรับอากาศ / พัดลม</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">รายละเอียดอาการชำรุด</label>
+                        <textarea id="repair-detail" rows="2" class="w-full bg-[#0B132B] border border-white/20 rounded p-2.5 text-white focus:border-yellow-400" placeholder="ระบุเลขห้อง หรือรายละเอียดจุดเสียหาย..." required></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">ระดับความเร่งด่วน (ส่งผลต่อไฟกะพริบ 3D)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="bg-amber-900/30 p-2 rounded text-center text-xs cursor-pointer border border-transparent block text-amber-400 font-bold">
+                                <input type="radio" name="priority" value="ด่วน" checked class="mr-1"> ⚠️ ด่วน (ไฟส้ม)
+                            </label>
+                            <label class="bg-red-900/40 p-2 rounded text-center text-xs cursor-pointer border border-transparent block text-red-400 font-bold">
+                                <input type="radio" name="priority" value="ด่วนที่สุด" class="mr-1"> 🚨 วิกฤต (ไฟแดง)
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-blue-950 font-bold p-3 rounded-lg shadow-lg transition duration-200">
+                        <i class="fa-solid fa-paper-plane"></i> ยืนยันการส่งพิกัดแจ้งซ่อม
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto p-4 mt-2">
+        <div class="bg-[#1C2541]/70 backdrop-blur rounded-xl border border-white/10 p-6 shadow-2xl">
+            <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2 border-b border-white/10 pb-3">
+                <i class="fa-solid fa-list-check text-yellow-400"></i> แผงควบคุมและประวัติใบงานแจ้งซ่อมบำรุงประจำวัน
+            </h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-gray-300">
+                    <thead class="bg-[#0B132B] text-yellow-400 text-xs uppercase tracking-wider">
+                        <tr>
+                            <th class="p-3 rounded-l">สถานที่ / อาคาร</th>
+                            <th class="p-3">หมวดหมู่</th>
+                            <th class="p-3">รายละเอียดชำรุด</th>
+                            <th class="p-3">ความเร่งด่วน</th>
+                            <th class="p-3">สถานะซ่อมบำรุง</th>
+                            <th class="p-3 rounded-r text-center">การจัดการสำหรับช่าง</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ticket-table-body">
+                        <tr id="empty-row">
+                            <td colspan="6" class="p-6 text-center text-gray-500">ยังไม่มีรายการแจ้งซ่อมบำรุงในระบบขณะนี้ ลองคลิกเลือกอาคารด้านบนเพื่อแจ้งซ่อม</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let scene, camera, renderer, controls;
+        let buildings = [];
+        let tickets = []; // เก็บประจุข้อมูลแจ้งซ่อมในระบบ
+        const container = document.getElementById('canvas-container');
+
+        function init3D() {
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x0B132B, 0.012);
+
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 1, 1000);
+            camera.position.set(30, 25, 45);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.maxPolarAngle = Math.PI / 2.1; 
+
+            // ระบบแสงสว่าง
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xfff5e6, 0.8);
+            dirLight.position.set(20, 40, 20);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            // พื้นดินค่ายทหาร
+            const gridHelper = new THREE.GridHelper(80, 40, 0x4f46e5, 0x222222);
+            gridHelper.position.y = 0.01;
+            scene.add(gridHelper);
+
+            const floorGeo = new THREE.PlaneGeometry(100, 100);
+            const floorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
+            const floor = new THREE.Mesh(floorGeo, floorMat);
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            // สร้างอาคารจำลองในกองพัน (ตั้งชื่อ ID ภาษาอังกฤษเพื่อให้หาตึกเจอตอนกดซ่อมเสร็จ)
+            createBuilding("HQ", "อาคารกองบังคับการ (HQ)", 8, 7, 8, -12, 3.5, -10, 0x1A5276);
+            createBuilding("Dorm1", "โรงนอนนักเรียน นายเรืออากาศ 1", 14, 5, 6, 12, 2.5, -8, 0xB7950B);
+            createBuilding("Dorm2", "โรงนอนนักเรียน นายเรืออากาศ 2", 14, 5, 6, 12, 2.5, 8, 0xB7950B);
+            createBuilding("Club", "โรงอาหาร / สโมสรกองพัน", 10, 4, 10, -12, 2, 12, 0xA04000);
+
+            animate();
+        }
+
+        function createBuilding(id, name, w, h, d, x, y, z, baseColor) {
+            const geo = new THREE.BoxGeometry(w, h, d);
+            // ใช้ MeshStandardMaterial เพื่อให้รองรับคุณสมบัติ Emissive (การเรืองแสง)
+            const mat = new THREE.MeshStandardMaterial({ 
+                color: baseColor, 
+                roughness: 0.4,
+                metalness: 0.2,
+                emissive: new THREE.Color(0x000000),
+                emissiveIntensity: 0
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set(x, y, z);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            
+            // เก็บตัวแปรจำลองสถานะไว้ที่ตัววัตถุ 3D
+            mesh.userData = { id: id, name: name, originalColor: baseColor, status: "ปกติ" };
+            
+            scene.add(mesh);
+            buildings.push(mesh);
+        }
+
+        // ระบบเรนเดอร์ภาพเคลื่อนไหวและลูปไฟกะพริบ (Pulsing Glow Loop)
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+
+            // ลูปคำนวณการกะพริบของแสงตึกตามสถานะพัง/ซ่อม
+            const time = Date.now() * 0.007; // ความเร็วไฟกะพริบ
+            const pulseIntensity = (Math.sin(time) + 1) / 2; // คำนวณค่าคลื่นรูปไซน์ 0 ถึง 1
+
+            buildings.forEach(b => {
+                if (b.userData.status === "ด่วนที่สุด") {
+                    // วิกฤต: เรืองแสงสีแดงสด กะพริบตามจังหวะเวลา
+                    b.material.emissive.setHex(0xff0000);
+                    b.material.emissiveIntensity = pulseIntensity * 0.9;
+                } else if (b.userData.status === "ด่วน") {
+                    // ด่วน: เรืองแสงสีส้มอมทอง กะพริบเบา ๆ
+                    b.material.emissive.setHex(0xd35400);
+                    b.material.emissiveIntensity = pulseIntensity * 0.6;
+                } else if (b.userData.status === "แก้ไขเสร็จสิ้น") {
+                    // แก้ไขเสร็จ: เปิดไฟสีเขียวนิ่งค้างยาว ๆ แสดงความปลอดภัย
+                    b.material.emissive.setHex(0x2ecc71);
+                    b.material.emissiveIntensity = 0.6;
+                } else {
+                    // สถานะปกติ: ปิดไฟเรืองแสง
+                    b.material.emissiveIntensity = 0;
+                }
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        // ระบบคลิกเมาส์เลือกตึก (Raycasting)
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        container.addEventListener('click', (event) => {
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(buildings);
+
+            if (intersects.length > 0) {
+                const clicked = intersects[0].object;
+                
+                // เอารายชื่ออาคารไปผูกเปิดฟอร์มด้านขวา
+                document.getElementById('building-name').innerText = clicked.userData.name;
+                document.getElementById('building-name').setAttribute('data-id', clicked.userData.id);
+                document.getElementById('building-status').innerText = `📊 สถานะปัจจุบันบนแผนที่: ${clicked.userData.status}`;
+                document.getElementById('maintenance-form').classList.remove('hidden');
+            }
+        });
+
+        // ฟังก์ชันเมื่อส่งฟอร์มแจ้งซ่อม (เสมือนการบันทึกเข้าเซิร์ฟเวอร์)
+        document.getElementById('maintenance-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const bId = document.getElementById('building-name').getAttribute('data-id');
+            const bName = document.getElementById('building-name').innerText;
+            const category = document.getElementById('repair-category').value;
+            const detail = document.getElementById('repair-detail').value;
+            const priority = document.querySelector('input[name="priority"]:checked').value;
+            const ticketId = Date.now(); // ไอดีตั๋วสุ่มตามเวลา
+
+            // 1. อัปเดตสถานะของตัวอาคาร 3D ให้รับทราบเพื่อให้ไฟเริ่มกะพริบ
+            const targetBuilding = buildings.find(b => b.userData.id === bId);
+            if (targetBuilding) {
+                targetBuilding.userData.status = priority;
+            }
+
+            // 2. บันทึกตั๋วเก็บลงในอาร์เรย์ฐานข้อมูลหน้าเว็บ
+            tickets.push({ id: ticketId, buildingId: bId, buildingName: bName, category: category, detail: detail, priority: priority, status: "รอดำเนินการ" });
+
+            // 3. วาดตารางด้านล่างใหม่
+            renderTable();
+
+            // รีเซ็ตหน้าฟอร์ม
+            this.reset();
+            document.getElementById('maintenance-form').classList.add('hidden');
+            document.getElementById('building-name').innerText = "💡 กรุณาคลิกเลือกอาคารในแผนที่ 3D";
+            document.getElementById('building-status').innerText = "คลิกที่ตึกเพื่อระบุพิกัดความเสียหาย";
+        });
+
+        // ฟังก์ชันวาดตารางและปุ่มจัดการของช่างบำรุง
+        function renderTable() {
+            const tbody = document.getElementById('ticket-table-body');
+            tbody.innerHTML = "";
+
+            if (tickets.length === 0) {
+                tbody.innerHTML = `<tr id="empty-row"><td colspan="6" class="p-6 text-center text-gray-500">ยังไม่มีรายการแจ้งซ่อมบำรุงในระบบขณะนี้ ลองคลิกเลือกอาคารด้านบนเพื่อแจ้งซ่อม</td></tr>`;
+                return;
+            }
+
+            tickets.forEach(t => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-white/5 hover:bg-white/5 transition";
+                
+                let priorityBadge = t.priority === "ด่วนที่สุด" ? `<span class="bg-red-500/20 text-red-400 border border-red-500/30 px-2 py-1 rounded text-xs">🚨 วิกฤต</span>` : `<span class="bg-amber-500/20 text-amber-400 border border-amber-500/30 px-2 py-1 rounded text-xs">⚠️ ด่วน</span>`;
+                let statusBadge = t.status === "รอดำเนินการ" ? `<span class="text-orange-400 flex items-center gap-1 text-xs"><span class="w-2 h-2 rounded-full bg-orange-500 animate-ping"></span> ช่างกำลังเตรียมอุปกรณ์</span>` : `<span class="text-emerald-400 flex items-center gap-1 text-xs"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> ซ่อมแซมเรียบร้อย</span>`;
+
+                // ปุ่มกดสับเปลี่ยนสถานะงานซ่อม
+                let actionButton = t.status === "รอดำเนินการ" ? 
+                    `<button onclick="resolveTicket(${t.id})" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1 px-3 rounded text-xs transition duration-150 shadow"><i class="fa-solid fa-check"></i> ซ่อมเสร็จสิ้น</button>` : 
+                    `<button onclick="deleteTicket(${t.id})" class="bg-gray-700 hover:bg-gray-600 text-gray-300 py-1 px-3 rounded text-xs transition duration-150"><i class="fa-solid fa-trash"></i> ลบประวัติ</button>`;
+
+                tr.innerHTML = `
+                    <td class="p-3 font-medium text-white">${t.buildingName}</td>
+                    <td class="p-3 text-gray-400">${t.category}</td>
+                    <td class="p-3 text-sm">${t.detail}</td>
+                    <td class="p-3">${priorityBadge}</td>
+                    <td class="p-3">${statusBadge}</td>
+                    <td class="p-3 text-center">${actionButton}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ฟังก์ชันเมื่อช่างกด "ซ่อมเสร็จสิ้น" ➡️ สั่งยิงไฟตึก 3D เป็นสีเขียว!
+        window.resolveTicket = function(ticketId) {
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (ticket) {
+                ticket.status = "ซ่อมเสร็จสิ้น";
+                
+                // ค้นหาตึก 3D ตัวนั้นแล้วสั่งเปิดโหมดไฟเขียวค้างนิ่ง
+                const targetBuilding = buildings.find(b => b.userData.id === ticket.buildingId);
+                if (targetBuilding) {
+                    targetBuilding.userData.status = "แก้ไขเสร็จสิ้น";
+                }
+                renderTable();
+            }
+        }
+
+        // ฟังก์ชันลบรายการและเคลียร์ไฟตึกกลับสู่สภาวะปกติปกติ
+        window.deleteTicket = function(ticketId) {
+            const ticketIndex = tickets.findIndex(t => t.id === ticketId);
+            if (ticketIndex > -1) {
+                const ticket = tickets[ticketIndex];
+                const targetBuilding = buildings.find(b => b.userData.id === ticket.buildingId);
+                if (targetBuilding) {
+                    targetBuilding.userData.status = "ปกติ"; // ดับไฟบนโมเดล 3D
+                }
+                tickets.splice(ticketIndex, 1);
+                renderTable();
+            }
+        }
+
+        // ปรับขนาดหน้าจอ 3D ตามขนาดหน้าต่าง
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+        init3D();
+    </script>
+</body>
+</html>

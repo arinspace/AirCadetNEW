@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AirCadet-Connect | หน้าแรกและข่าวสาร</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            500: '#E17800', // สีส้มทองหลักของระบบ
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#0B132B] text-slate-100 min-h-screen font-sans">
+
+    <!-- 🌐 TOPBAR / HEADER -->
+    <header class="bg-[#111C40] border-b border-slate-800 sticky top-0 z-50 px-4 py-3 shadow-lg">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            
+            <!-- ฝั่งซ้าย: โลโก้และชื่อระบบ -->
+            <div class="flex items-center space-x-3">
+                <div class="h-10 w-10 rounded-xl bg-gold-500 flex items-center justify-center shadow-md shadow-gold-500/20">
+                    <i class="fa-solid fa-plane-departure text-white text-lg"></i>
+                </div>
+                <span class="text-xl font-bold tracking-wider text-white">AirCadet-<span class="text-gold-500">Connect</span></span>
+            </div>
+
+            <!-- ฝั่งขวา: กลุ่มเมนูและโปรไฟล์ผู้ใช้งาน -->
+            <div class="flex items-center space-x-4">
+                
+                <!-- 🧭 เมนูหลัก (Navigation Links) -->
+                <div class="flex items-center space-x-5 mr-2">
+                    <!-- 1. หน้าแรก/ข่าวสาร (Active: เด่นสีส้มทองพร้อมเส้นใต้) -->
+                    <a href="index.html" class="text-sm font-medium text-gold-500 border-b-2 border-gold-500 px-1 py-1 transition duration-300 flex items-center gap-2">
+                        <i class="fa-solid fa-house text-xs"></i>
+                        <span>หน้าแรก/ข่าวสาร</span>
+                    </a>
+
+                    <!-- 2. ปุ่มกำลังพล -->
+                    <a href="personnel.html" class="text-sm font-medium text-slate-300 hover:text-gold-500 px-1 py-1 transition duration-300 flex items-center gap-2">
+                        <i class="fa-solid fa-user-shield text-xs"></i>
+                        <span>กำลังพล</span>
+                    </a>
+
+                    <!-- 3. ปุ่มการข่าว -->
+                    <a href="intelligence.html" class="text-sm font-medium text-slate-300 hover:text-gold-500 px-1 py-1 transition duration-300 flex items-center gap-2">
+                        <i class="fa-solid fa-newspaper text-xs"></i>
+                        <span>การข่าว</span>
+                    </a>
+
+                    <!-- 4. ปุ่มกองพัน -->
+                    <a href="battalion.html" class="text-sm font-medium text-slate-300 hover:text-gold-500 px-1 py-1 transition duration-300 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-xs"></i>
+                        <span>กองพัน</span>
+                    </a>
+                </div>
+
+                <!-- 👤 ข้อมูลผู้ใช้งาน -->
+                <div class="text-right hidden sm:block border-l border-slate-700 pl-4">
+                    <p id="user-display-name" class="font-medium text-slate-200 text-base">กำลังโหลดข้อมูล...</p>
+                    <p id="user-display-rank" class="text-xs text-gold-500 font-light">ตรวจสอบสังกัด...</p>
+                </div>
+                
+                <!-- รูปวงกลม Initial -->
+                <div class="h-10 w-10 rounded-full bg-gold-500/10 border-2 border-gold-500 flex items-center justify-center text-gold-500 font-bold text-lg">
+                    <span id="user-initial">-</span>
+                </div>
+                
+                <!-- ปุ่มแดชบอร์ด (เพื่อย้ายกลับไปหน้าจัดการ) -->
+                <a href="dashboard.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-2 rounded-xl border border-slate-700 transition duration-300 text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <span class="hidden md:inline">แดชบอร์ด</span>
+                </a>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- 📄 MAIN CONTENT AREA -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        
+        <!-- ส่วนหัวต้อนรับ -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-white mb-2">ประชาสัมพันธ์และข่าวสาร</h1>
+            <p class="text-slate-400">อัปเดตข้อมูลข่าวสาร ประกาศ และคำสั่งการภายในกองพัน</p>
+        </div>
+
+        <!-- ตัวอย่าง Grid แสดงข่าวสาร (คุณสามารถดีไซน์การ์ดเนื้อหาต่อตรงนี้ได้เลย) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- การ์ดข่าวที่ 1 -->
+            <div class="bg-[#111C40] border border-slate-800 rounded-2xl overflow-hidden shadow-lg hover:border-gold-500/50 transition duration-300">
+                <div class="h-48 bg-slate-800 flex items-center justify-center">
+                    <i class="fa-regular fa-image text-4xl text-slate-600"></i>
+                </div>
+                <div class="p-5">
+                    <span class="bg-gold-500/10 text-gold-500 text-xs px-2.5 py-1 rounded-full font-medium">ประกาศกองพัน</span>
+                    <h3 class="text-lg font-semibold text-white mt-3 mb-2">ประชาสัมพันธ์ตารางการฝึกประจำสัปดาห์</h3>
+                    <p class="text-slate-400 text-sm line-clamp-2">แจ้งกำลังพลทุกนายรับทราบเกี่ยวกับกำหนดการฝึกซ้อมและขั้นตอนปฏิบัติการเข้าแถวประจำสัปดาห์...</p>
+                    <div class="mt-4 pt-4 border-t border-slate-800 flex justify-between items-center text-xs text-slate-500">
+                        <span><i class="fa-regular fa-calendar mr-1"></i> 26 มิ.ย. 2569</span>
+                        <a href="#" class="text-gold-500 hover:underline">อ่านเพิ่มเติม <i class="fa-solid fa-arrow-right text-[10px]"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- เพิ่มการ์ดข่าวอื่นๆ ตรงนี้... -->
+
+        </div>
+    </main>
+
+    <!-- 📜 JAVASCRIPT: ดึงข้อมูลโปรไฟล์มาแสดงที่แถบบน -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const mockUser = localStorage.getItem('mockUser');
+
+            // 🛡️ หากเปิดระบบแล้วต้องการให้ทุกหน้าล็อกอินก่อนเสมอ ให้ลบคอมเมนต์ออกได้เลยครับ
+            /*
+            if (!mockUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+            */
+
+            if (mockUser) {
+                const activeUser = JSON.parse(mockUser);
+                
+                // แสดงชื่อและสังกัดที่แถบเมนูด้านบน
+                document.getElementById('user-display-name').textContent = activeUser.name || 'ผู้ใช้งานระบบ';
+                document.getElementById('user-display-rank').textContent = activeUser.role === 'admin' ? 'ผู้ดูแลระบบ' : 'นักเรียนนายเรืออากาศ';
+                
+                // ทำอักษรย่อตัวแรกในวงกลม
+                if (activeUser.name) {
+                    document.getElementById('user-initial').textContent = activeUser.name.charAt(0);
+                }
+            } else {
+                // กรณีทดสอบแบบยังไม่ได้ล็อกอิน ให้ขึ้น Guest ไว้
+                document.getElementById('user-display-name').textContent = 'บุคคลทั่วไป';
+                document.getElementById('user-display-rank').textContent = 'Guest';
+                document.getElementById('user-initial').textContent = 'G';
+            }
+        });
+    </script>
+</body>
+</html>

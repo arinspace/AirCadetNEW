@@ -1,0 +1,78 @@
+-- บังคับตั้งค่าฐานข้อมูลหลักให้รองรับภาษาไทย
+ALTER DATABASE air_cadet_connect CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- 1. ตารางข้อมูลหลักของนักเรียน (Cadets)
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id VARCHAR(20) NOT NULL UNIQUE COMMENT 'หมายเลขประจำตัวนักเรียน',
+    username VARCHAR(50) NOT NULL UNIQUE COMMENT 'ใช้สำหรับ Login',
+    password VARCHAR(255) NOT NULL,
+    rank_title VARCHAR(50) COMMENT 'ยศ',
+    first_name VARCHAR(100) NOT NULL COMMENT 'ชื่อจริง',
+    last_name VARCHAR(100) NOT NULL COMMENT 'นามสกุล',
+    nickname VARCHAR(50) COMMENT 'ชื่อเล่น',
+    citizen_id VARCHAR(13) UNIQUE COMMENT 'เลขประจำตัวประชาชน',
+    phone VARCHAR(20) COMMENT 'เบอร์โทรศัพท์',
+    position VARCHAR(100) COMMENT 'ตำแหน่ง',
+    department VARCHAR(100) COMMENT 'สังกัด (เช่น กองร้อย/กองพัน)',
+    squadron_class VARCHAR(50) COMMENT 'ตอนเรียน',
+    year TINYINT COMMENT 'ชั้นปีการศึกษา',
+    class_generation INT COMMENT 'รุ่น นนอ.',
+    afaps_gpa DECIMAL(3,2) COMMENT 'เกรด รร.ตท.',
+    club VARCHAR(100) COMMENT 'ชมรม',
+    hometown_province VARCHAR(100) COMMENT 'ภูมิลำเนา (จังหวัด)',
+    birth_date DATE COMMENT 'วันเดือนปีเกิด',
+    blood_type VARCHAR(5) COMMENT 'หมู่เลือด',
+    profile_image VARCHAR(255) COMMENT 'ชื่อไฟล์รูปภาพเครื่องแบบที่เก็บใน Server',
+    role VARCHAR(50) DEFAULT 'aircadet' COMMENT 'สิทธิ์ระบบ: aircadet, admin, commander',
+    approved BOOLEAN DEFAULT FALSE COMMENT 'สถานะการอนุมัติบัญชี',
+    current_status VARCHAR(50) DEFAULT 'ปกติ' COMMENT 'สถานะกำลังพลประจำวัน',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 2. ตารางข้อมูลขนาดร่างกาย (Physical Stats) update ทุกเทอม
+CREATE TABLE IF NOT EXISTS physical_stats (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    weight_kg DECIMAL(5,2) COMMENT 'น้ำหนัก (kg)',
+    height_cm DECIMAL(5,2) COMMENT 'ส่วนสูง (cm)',
+    waist_inch_cm VARCHAR(20) COMMENT 'รอบเอว (inch/cm)',
+    bmi DECIMAL(4,2) COMMENT 'BMI',
+    recorded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 3. ตารางข้อมูลสุขภาพและประวัติการเจ็บป่วย (Health Profiles) fix data
+CREATE TABLE IF NOT EXISTS health_profiles (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL UNIQUE,
+    drug_food_allergies TEXT COMMENT 'แพ้ยา/แพ้อาหาร',
+    chronic_disease TEXT COMMENT 'โรคประจำตัว',
+    chronic_pain TEXT COMMENT 'อาการเจ็บเรื้อรัง',
+    severe_injury TEXT COMMENT 'การบาดเจ็บรุนแรงที่เคยเป็น',
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 4. ตารางผลทดสอบสมรรถภาพร่างกาย (Physical Fitness Tests) เเยกสำหรับ update ต่อปีการศึกษา
+CREATE TABLE IF NOT EXISTS fitness_tests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    test_date DATE COMMENT 'วันที่ทดสอบ',
+    push_ups INT COMMENT 'จำนวนครั้งดันพื้น',
+    sit_ups INT COMMENT 'จำนวนครั้งลุกนั่ง',
+    run_800m_seconds INT COMMENT 'เวลาวิ่ง 800 เมตร (วินาที)',
+    overall_score DECIMAL(5,2) COMMENT 'คะแนนรวมหรือผลประเมิน',
+    remarks TEXT COMMENT 'หมายเหตุ',
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 5. ตารางข้อมูลผู้ปกครอง (Guardians) fix data
+CREATE TABLE IF NOT EXISTS guardians (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    guardian_name VARCHAR(150) NOT NULL COMMENT 'ชื่อผู้ปกครอง',
+    guardian_phone VARCHAR(20) NOT NULL COMMENT 'เบอร์โทรศัพท์ผู้ปกครอง',
+    relationship VARCHAR(50) COMMENT 'ความสัมพันธ์ เช่น บิดา มารดา',
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

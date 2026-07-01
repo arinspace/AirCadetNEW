@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  # ฐานข้อมูล MySQL
+  db:
+    image: mysql:8.0
+    container_name: acc_mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password_here
+      MYSQL_DATABASE: air_cadet_connect
+      MYSQL_USER: acc_developer
+      MYSQL_PASSWORD: dev_password_1234
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "acc_developer", "-pdev_password_1234"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # เซิร์ฟเวอร์ API (Node.js)
+  backend:
+    build:
+      context: ./Backend
+    container_name: acc_backend
+    restart: always
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: acc_developer
+      DB_PASSWORD: dev_password_1234
+      DB_NAME: air_cadet_connect
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # เว็บเซิร์ฟเวอร์ (Nginx) สำหรับ Frontend
+  frontend:
+    image: nginx:alpine
+    container_name: acc_frontend
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./Frontend:/usr/share/nginx/html
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - backend
+
+volumes:
+  db_data:

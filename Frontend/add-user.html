@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ลงทะเบียน / เพิ่มสมาชิก - AirCadet-Connect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { 50: '#f0f4f8', 900: '#0f172a', 800: '#1e293b' },
+                        gold: { 500: '#d97706', 600: '#b45309' }
+                    },
+                    fontFamily: { sans: ['Kanit', 'Poppins', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background:
+                radial-gradient(circle at 100% 0%, rgba(217,119,6,0.05) 0%, transparent 40%),
+                radial-gradient(circle at 0% 100%, rgba(15,23,42,0.05) 0%, transparent 40%),
+                #f8fafc;
+        }
+        .section-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #d97706;
+            display: block;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 py-10 px-4 flex items-center justify-center">
+    <div class="w-full max-w-2xl bg-white rounded-3xl p-8 border border-slate-100 shadow-xl relative">
+        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-yellow-500 to-amber-500 rounded-t-3xl"></div>
+
+        <a href="login.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-slate-800 transition mb-6">
+            <i class="fa-solid fa-arrow-left"></i> กลับสู่หน้าล็อกอิน
+        </a>
+
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-slate-900">เพิ่มรายชื่อผู้ใช้งานใหม่</h2>
+            <p class="text-slate-400 text-sm mt-1">กรอกข้อมูลให้ครบถ้วนเพื่อเพิ่มสมาชิกเข้าสู่ระบบ AirCadet-Connect</p>
+        </div>
+
+        <form id="register-form" onsubmit="handleRegister(event)" class="space-y-5">
+
+            <!-- ───── ข้อมูลส่วนตัว ───── -->
+            <div class="border-t border-slate-100 pt-4">
+                <span class="section-label">ข้อมูลส่วนตัว</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-slate-500 text-xs font-medium mb-1.5">หมายเลขประจำตัว นนอ.</label>
+                    <input type="text" id="student_id" placeholder="เลขประจำตัวนักเรียน" required
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm">
+                </div>
+                <div>
+                    <label class="block text-slate-500 text-xs font-medium mb-1.5">ยศทหาร</label>
+                    <select id="rank_title"
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm">
+                        <option value="นนอ.">นนอ.</option>
+                        <option value="ร.ต.">ร.ต.</option>
+                        <option value="ร.ท.">ร.ท.</option>
+                        <option value="ร.อ.">ร.อ.</option>
+                        <option value="น.ต.">น.ต.</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-slate-500 text-xs font-medium mb-1.5">ชื่อเล่น</label>
+                    <input type="text" id="nickname" placeholder="ชื่อเล่น"
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-slate-500 text-xs font-medium mb-1.5">ชื่อจริง (ภาษาไทย)</label>
+                    <input type="text" id="first_name" placeholder="กรอกชื่อจริง" required
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm">
+                </div>
+                <div>
+                    <label class="block text-slate-500 text-xs font-medium mb-1.5">นามสกุล (ภาษาไทย)</label>
+                    <input type="text" id="last_name" placeholder="กรอกนามสกุล" required
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-slate-500 text-xs font-medium mb-1.5">เลขประจำตัวประชาชน</label>
+                    <input type="text" id="citizen_id" maxlength="13" placeholder="เลข 13 หลัก" required
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm">
+                </div>
+                <div>
+                    <label class="block text-slate-500 text-xs font-medium mb-1.5">หมู่เลือด</label>
+                    <select id="blood_type"
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="O">O</option>
+                        <option value="AB">AB</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- ───── สังกัดและการศึกษา ───── -->
+            <div class="border-t border-slate-100 pt-4">
+                <span class="section-label">สังกัดและการศึกษา</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-slate-500 text-xs font-medium mb-1.5">สังกัด / หน่วย</label>
+                    <input type="text" id="department" placeholder="เช่น กองร้อยที่ 2" required
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm">
+                </div>
+                <div>
+                    <label class="block text-slate-500 text-xs font-medium mb-1.5">ตอนเรียน / สาขาวิชา</label>
+                    <input type="text" id="squadron_class" placeholder="เช่น คอมพิวเตอร์, อากาศยาน" required
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- ✅ ชั้นปี (field ใหม่) -->
+                <div>
+                    <label class="block text-slate-500 text-xs font-medium mb-1.5">ชั้นปีการศึกษา</label>
+                    <select id="year"
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm">
+                        <option value="1">ชั้นปีที่ 1</option>
+                        <option value="2">ชั้นปีที่ 2</option>
+                        <option value="3" selected>ชั้นปีที่ 3</option>
+                        <option value="4">ชั้นปีที่ 4</option>
+                        <option value="5">ชั้นปีที่ 5</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-slate-500 text-xs font-medium mb-1.5">เลขรุ่น นนอ.</label>
+                    <input type="number" id="class_generation" placeholder="เช่น 72" required
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm">
+                </div>
+                <div>
+                    <label class="block text-slate-500 text-xs font-medium mb-1.5">เบอร์โทรศัพท์ส่วนตัว</label>
+                    <input type="text" id="phone" placeholder="0812345678" required
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm">
+                </div>
+            </div>
+
+            <!-- ───── สุขภาพ ───── -->
+            <div class="border-t border-slate-100 pt-4">
+                <span class="section-label">ข้อมูลสุขภาพ</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-slate-500 text-xs font-medium mb-1.5">โรคประจำตัว</label>
+                    <input type="text" id="chronic_disease" placeholder="ไม่มีให้ใส่ (-)" required
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm">
+                </div>
+                <div>
+                    <label class="block text-slate-500 text-xs font-medium mb-1.5">ประวัติการแพ้ยา / แพ้อาหาร</label>
+                    <input type="text" id="drug_food_allergies" placeholder="ไม่มีให้ใส่ (-)" required
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm">
+                </div>
+            </div>
+
+            <!-- ───── ข้อมูลเข้าสู่ระบบ ───── -->
+            <div class="border-t border-slate-100 pt-4">
+                <span class="section-label">ข้อมูลเข้าสู่ระบบส่วนบุคคล</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-slate-500 text-xs font-medium mb-1.5">Username</label>
+                    <input type="text" id="username" placeholder="ใช้สำหรับเข้าสู่ระบบ" required
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm">
+                </div>
+                <div>
+                    <label class="block text-slate-500 text-xs font-medium mb-1.5">กำหนดรหัสผ่าน</label>
+                    <input type="password" id="password" placeholder="รหัสผ่านเข้าใช้งาน" required
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm">
+                </div>
+            </div>
+
+            <!-- ✅ role (field ใหม่) -->
+            <div>
+                <label class="block text-slate-500 text-xs font-medium mb-1.5">ระดับสิทธิ์การใช้งาน</label>
+                <select id="role"
+                    class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500 text-sm">
+                    <option value="cadet">นักเรียนทหารอากาศ (Cadet)</option>
+                    <option value="admin">ผู้ดูแลระบบ (Admin)</option>
+                </select>
+            </div>
+
+            <div id="status-box" class="hidden p-3.5 rounded-2xl text-xs flex items-center gap-2"></div>
+
+            <button type="submit"
+                class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-3.5 rounded-2xl shadow-md transition duration-300 flex justify-center items-center gap-2 text-sm">
+                <i class="fa-solid fa-user-plus" style="color:#d97706"></i>
+                <span>ส่งใบคำขอลงทะเบียนเข้าสู่ระบบ</span>
+            </button>
+        </form>
+    </div>
+
+    <script>
+        async function handleRegister(event) {
+            event.preventDefault();
+            const statusBox = document.getElementById('status-box');
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>กำลังบันทึก...</span>`;
+
+            const payload = {
+                student_id        : document.getElementById('student_id').value.trim(),
+                username          : document.getElementById('username').value.trim().toLowerCase(),
+                password          : document.getElementById('password').value,
+                rank_title        : document.getElementById('rank_title').value,
+                first_name        : document.getElementById('first_name').value.trim(),
+                last_name         : document.getElementById('last_name').value.trim(),
+                nickname          : document.getElementById('nickname').value.trim(),
+                citizen_id        : document.getElementById('citizen_id').value.trim(),
+                blood_type        : document.getElementById('blood_type').value,       // ✅ ใหม่
+                phone             : document.getElementById('phone').value.trim(),
+                department        : document.getElementById('department').value.trim(),
+                squadron_class    : document.getElementById('squadron_class').value.trim(),
+                year              : document.getElementById('year').value,              // ✅ ใหม่
+                class_generation  : document.getElementById('class_generation').value,
+                chronic_disease   : document.getElementById('chronic_disease').value.trim(),
+                drug_food_allergies: document.getElementById('drug_food_allergies').value.trim(),
+                role              : document.getElementById('role').value,              // ✅ ใหม่
+            };
+
+            try {
+                const response = await fetch('http://localhost:5000/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message || 'เกิดข้อผิดพลาด');
+
+                statusBox.className = 'p-3.5 rounded-2xl text-xs bg-green-50 text-green-700 border border-green-100 flex items-center gap-2';
+                statusBox.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>ลงทะเบียนสำเร็จ! กำลังไปหน้าล็อกอิน...</span>`;
+                statusBox.classList.remove('hidden');
+                setTimeout(() => window.location.href = 'login.html', 2000);
+
+            } catch (error) {
+                statusBox.className = 'p-3.5 rounded-2xl text-xs bg-red-50 text-red-600 border border-red-100 flex items-center gap-2';
+                statusBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i><span>ข้อผิดพลาด: ${error.message}</span>`;
+                statusBox.classList.remove('hidden');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<i class="fa-solid fa-user-plus" style="color:#d97706"></i><span>ส่งใบคำขอลงทะเบียนเข้าสู่ระบบ</span>`;
+            }
+        }
+    </script>
+</body>
+</html>

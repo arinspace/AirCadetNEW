@@ -1,0 +1,36 @@
+node server.js //test db
+docker-compose up //main docker
+docker-compose up
+docker-compose restart backend
+docker compose up -d --build backend
+ http://localhost 
+
+//packkage.json 
+    npm start → node server.js
+    npm run dev → nodemon server.js
+
+
+//server.js
+    express:test server
+    MySQL connect/ mysql2
+    Docker ยังไม่เชื่อม code
+    
+เชื่อม db กับ clound 
+
+6/25/2026 หยก
+init.sql สำหรับทำ db สร้างตาม canva เรียบร้อย
+ต่อ server.js เข้า db เรียบร้อย
+แก้ html สามไฟล์หมด 
+สามารถ login เข้าหน้า index
+สามารถ register ข้อมูลเข้า db เเละนำมาใช้ได้จริง
+
+
+Host: localhost หรือ 127.0.0.1
+Port: 3306
+User: root
+Password: secret (ตามที่เราตั้งไว้ในไฟล์ docker-compose.yml)
+Database: db_aircadet
+
+mysql -u root -p
+mysql> USE db_aircadet;
+mysql> SELECT student_id, username, first_name, last_name FROM users;

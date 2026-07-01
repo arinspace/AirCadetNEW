@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AirCadet NEXT — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --navy:   #0f172a;
+      --navy-2: #1e293b;
+      --navy-3: #334155;
+      --gold:   #d97706;
+      --gold-l: #fef3c7;
+      --gold-m: #fbbf24;
+      --white:  #ffffff;
+      --slate:  #f8fafc;
+      --slate-1:#f1f5f9;
+      --slate-2:#e2e8f0;
+      --slate-3:#94a3b8;
+      --slate-4:#64748b;
+      --text:   #0f172a;
+      --red:    #ef4444;
+      --green:  #16a34a;
+      --blue:   #2563eb;
+      --amber:  #d97706;
+      --r: 1.25rem;
+      --rb: 1.75rem;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Kanit', sans-serif;
+      background: var(--slate);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--slate-2); border-radius: 99px; }
+
+    .shell { display: flex; height: 100vh; overflow: hidden; }
+
+    .sidebar {
+      width: 72px;
+      background: var(--navy);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.25rem 0;
+      gap: 0.5rem;
+      flex-shrink: 0;
+      z-index: 30;
+      transition: width .25s ease;
+      overflow: hidden;
+    }
+    .sidebar:hover { width: 220px; }
+
+    .sidebar .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 1rem;
+      width: 100%;
+      margin-bottom: 1rem;
+      overflow: hidden;
+      white-space: nowrap;
+      border-radius: 12px;
+      transition: background .2s;
+      cursor: pointer;
+    }
+    .sidebar .logo:hover { background: rgba(217, 119, 6, 0.12); }
+    .sidebar .logo:hover .logo-icon { transform: rotate(-10deg) scale(1.1); }
+
+    .sidebar .logo-icon {
+      background: var(--gold);
+      color: var(--white);
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      transition: transform .25s ease;
+      box-shadow: 0 4px 12px rgba(217,119,6,0.35);
+    }
+
+    .sidebar .logo-text { opacity: 0; transition: opacity .2s .05s; line-height: 1; }
+    .sidebar:hover .logo-text { opacity: 1; }
+    .sidebar .logo-text strong { display: block; font-size: 1rem; font-weight: 700; color: var(--white); letter-spacing: .03em; }
+    .sidebar .logo-text span { font-size: 0.62rem; color: var(--gold); text-transform: uppercase; letter-spacing: .18em; font-weight: 600; }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      width: calc(100% - 1.5rem);
+      padding: 0.7rem 1rem;
+      border-radius: 10px;
+      color: var(--slate-3);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: background .15s, color .15s;
+      white-space: nowrap;
+      overflow: hidden;
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-family: 'Kanit', sans-serif;
+    }
+    .nav-link i { font-size: 1rem; flex-shrink: 0; width: 20px; text-align: center; }
+    .nav-link span { opacity: 0; transition: opacity .2s .05s; }
+    .sidebar:hover .nav-link span { opacity: 1; }
+    .nav-link:hover, .nav-link.active { background: rgba(255,255,255,.08); color: var(--white); }
+    .nav-link.active i { color: var(--gold); }
+
+    .sidebar-divider { width: calc(100% - 2rem); height: 1px; background: rgba(255,255,255,.08); margin: 0.5rem 0; }
+    .nav-link.danger:hover { background: rgba(239,68,68,.15); color: #fca5a5; }
+    .sidebar-bottom { margin-top: auto; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 0 0.75rem; }
+
+    .main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--slate-2);
+      padding: 0 1.75rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+    .topbar-left { display: flex; flex-direction: column; }
+    .topbar-left h1 { font-size: 1.1rem; font-weight: 700; color: var(--navy); }
+    .topbar-left p { font-size: 0.72rem; color: var(--slate-4); margin-top: 1px; }
+    .topbar-right { display: flex; align-items: center; gap: 1rem; }
+
+    .badge-notify { position: relative; cursor: pointer; color: var(--slate-4); font-size: 1.1rem; }
+    .badge-dot { position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); border: 2px solid var(--white); }
+
+    .user-pill { display: flex; align-items: center; gap: 0.6rem; background: var(--slate-1); border-radius: 99px; padding: 0.35rem 0.85rem 0.35rem 0.35rem; }
+    .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--navy); color: var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; }
+    .user-pill-text strong { font-size: 0.8rem; display: block; }
+    .user-pill-text small { font-size: 0.68rem; color: var(--slate-4); }
+
+    .page { padding: 1.75rem; display: none; }
+    .page.active { display: block; }
+
+    .section-heading { display: flex; align-items: center; gap: 0.6rem; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--slate-4); margin-bottom: 1rem; }
+    .section-heading::before { content: ''; display: inline-block; width: 4px; height: 18px; background: var(--gold); border-radius: 2px; }
+
+    .card { background: var(--white); border: 1px solid var(--slate-2); border-radius: var(--rb); padding: 1.5rem; }
+    .card-sm { padding: 1.1rem 1.25rem; }
+
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      border-radius: var(--rb);
+      padding: 1.75rem 2rem;
+      color: var(--white);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .welcome-banner::after { content: '\f0fb'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 8rem; position: absolute; right: 1.5rem; top: 50%; transform: translateY(-50%) rotate(-15deg); color: rgba(255,255,255,.04); pointer-events: none; }
+    .welcome-banner h1 { font-size: 1.5rem; font-weight: 700; }
+    .welcome-banner h1 span { color: var(--gold-m); }
+    .welcome-banner p { font-size: 0.82rem; color: rgba(255,255,255,.6); margin-top: 0.35rem; }
+    .role-badge { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); border-radius: var(--r); padding: 0.85rem 1.25rem; white-space: nowrap; text-align: center; }
+    .role-badge small { font-size: 0.65rem; text-transform: uppercase; letter-spacing: .1em; color: rgba(255,255,255,.45); display: block; }
+    .role-badge strong { font-size: 0.88rem; color: var(--gold-m); }
+
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
+    .stat-card { background: var(--white); border: 1px solid var(--slate-2); border-radius: var(--r); padding: 1.1rem 1.25rem; display: flex; align-items: center; gap: 0.9rem; }
+    .stat-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; flex-shrink: 0; }
+    .stat-icon.gold  { background: var(--gold-l); color: var(--gold); }
+    .stat-icon.navy  { background: #e8edf5; color: var(--navy); }
+    .stat-icon.green { background: #dcfce7; color: var(--green); }
+    .stat-icon.red   { background: #fee2e2; color: var(--red); }
+    .stat-card small { font-size: 0.7rem; color: var(--slate-4); display: block; }
+    .stat-card strong { font-size: 1.4rem; font-weight: 700; color: var(--navy); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .col-span-2 { grid-column: span 2; }
+
+    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
+
+    .quick-card { background: var(--white); border: 1px solid var(--slate-2); border-radius: var(--rb); padding: 1.35rem 1.25rem; display: flex; align-items: flex-start; gap: 1rem; cursor: pointer; text-decoration: none; color: var(--text); transition: box-shadow .2s, transform .2s, border-color .2s; font-family: 'Kanit', sans-serif; border: 1px solid var(--slate-2); }
+    .quick-card:hover { box-shadow: 0 8px 28px rgba(15,23,42,.1); transform: translateY(-2px); border-color: var(--gold); }
+    .quick-card.featured { background: var(--navy); color: var(--white); border-color: var(--navy); }
+    .quick-card.featured:hover { box-shadow: 0 8px 28px rgba(15,23,42,.25); border-color: var(--gold); }
+    .qc-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .qc-icon.gold   { background: var(--gold-l); color: var(--gold); }
+    .qc-icon.navy   { background: rgba(255,255,255,.12); color: var(--gold-m); }
+    .qc-icon.blue   { background: #eff6ff; color: var(--blue); }
+    .qc-icon.purple { background: #f3e8ff; color: #7c3aed; }
+    .quick-card h3 { font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem; }
+    .quick-card p  { font-size: 0.78rem; color: var(--slate-4); margin-top: 0.25rem; line-height: 1.5; }
+    .quick-card.featured p { color: rgba(255,255,255,.55); }
+    .new-badge { background: var(--red); color: var(--white); font-size: 0.55rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 1px 5px; border-radius: 4px; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.6} }
+
+    .news-item { border-bottom: 1px solid var(--slate-1); padding: 0.85rem 0; }
+    .news-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .news-tag { display: inline-block; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 2px 7px; border-radius: 4px; margin-bottom: 0.35rem; }
+    .news-tag.red    { background: #fee2e2; color: var(--red); }
+    .news-tag.navy   { background: #e8edf5; color: var(--navy); }
+    .news-tag.green  { background: #dcfce7; color: var(--green); }
+    .news-item h4 { font-size: 0.85rem; font-weight: 600; color: var(--navy); }
+    .news-item time { font-size: 0.7rem; color: var(--slate-3); margin-top: 0.2rem; display: block; }
+
+    #admin-panel { margin-bottom: 1.75rem; }
+    .admin-section-label { display: flex; align-items: center; gap: 0.6rem; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--red); margin-bottom: 1rem; }
+    .admin-section-label::before { content: ''; display: inline-block; width: 4px; height: 18px; background: var(--red); border-radius: 2px; }
+
+    .user-row { display: flex; align-items: center; justify-content: space-between; background: var(--slate-1); border: 1px solid var(--slate-2); border-radius: var(--r); padding: 0.85rem 1rem; gap: 0.75rem; }
+    .user-row + .user-row { margin-top: 0.6rem; }
+    .user-row-info { display: flex; align-items: center; gap: 0.75rem; }
+    .user-avatar-sm { width: 36px; height: 36px; border-radius: 50%; background: var(--navy); color: var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.82rem; flex-shrink: 0; }
+    .user-row-name { font-size: 0.82rem; font-weight: 600; }
+    .user-row-meta { font-size: 0.7rem; color: var(--slate-4); margin-top: 1px; }
+    .user-row-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+    .btn-xs { font-family: 'Kanit', sans-serif; font-size: 0.72rem; font-weight: 600; padding: 0.35rem 0.75rem; border-radius: 8px; border: none; cursor: pointer; transition: background .15s, color .15s; }
+    .btn-approve { background: #dcfce7; color: var(--green); }
+    .btn-approve:hover { background: var(--green); color: var(--white); }
+    .btn-decline { background: #fee2e2; color: var(--red); }
+    .btn-decline:hover { background: var(--red); color: var(--white); }
+    .btn-role { background: var(--slate-1); color: var(--navy-3); border: 1px solid var(--slate-2); }
+    .btn-role:hover { background: var(--navy); color: var(--white); }
+    .btn-del { background: none; color: var(--slate-3); border: none; cursor: pointer; padding: 0.35rem 0.5rem; border-radius: 8px; font-size: 0.88rem; }
+    .btn-del:hover { background: #fee2e2; color: var(--red); }
+    .role-pill { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 2px 7px; border-radius: 4px; }
+    .role-pill.admin { background: var(--gold-l); color: var(--gold); }
+    .role-pill.cadet { background: #e8edf5; color: var(--navy-3); }
+
+    .status-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1rem 0; }
+    .choice-btn { font-family: 'Kanit', sans-serif; padding: 0.85rem 1rem; border-radius: var(--r); border: 2px solid var(--slate-2); background: var(--white); cursor: pointer; font-size: 0.82rem; font-weight: 500; transition: all .15s; text-align: center; }
+    .choice-btn span { display: block; font-size: 0.68rem; color: var(--slate-3); margin-top: 2px; }
+    .choice-btn.active.in { border-color: var(--green); background: #dcfce7; color: var(--green); }
+    .choice-btn.active.out { border-color: var(--red); background: #fee2e2; color: var(--red); }
+
+    .reason-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
+    .reason-btn { font-family: 'Kanit', sans-serif; font-size: 0.75rem; padding: 0.35rem 0.75rem; border-radius: 99px; border: 1px solid var(--slate-2); background: var(--white); cursor: pointer; transition: all .15s; }
+    .reason-btn.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+    .reason-btn:hover:not(.active) { border-color: var(--navy); color: var(--navy); }
+
+    label { font-size: 0.78rem; font-weight: 600; color: var(--slate-4); display: block; margin-bottom: 0.35rem; margin-top: 0.85rem; }
+    textarea, input[type="text"], input[type="number"], select { font-family: 'Kanit', sans-serif; width: 100%; padding: 0.6rem 0.85rem; border: 1px solid var(--slate-2); border-radius: var(--r); font-size: 0.82rem; color: var(--text); background: var(--white); outline: none; transition: border-color .15s; }
+    textarea:focus, input[type="text"]:focus, input[type="number"]:focus, select:focus { border-color: var(--gold); }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .btn-primary { font-family: 'Kanit', sans-serif; margin-top: 1rem; width: 100%; background: var(--navy); color: var(--white); border: none; border-radius: var(--r); padding: 0.75rem 1rem; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: background .15s; }
+    .btn-primary:hover { background: var(--navy-2); }
+    .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
+
+    .history-row { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--slate-1); font-size: 0.78rem; }
+    .history-row:last-child { border-bottom: none; }
+    .hbadge { font-size: 0.65rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
+    .hbadge.in  { background: #dcfce7; color: var(--green); }
+    .hbadge.out { background: #fee2e2; color: var(--red); }
+    .history-row time { font-size: 0.7rem; color: var(--slate-3); }
+
+    .rollcall-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .schedule-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; margin: 1rem 0; }
+    .time-card { border: 2px solid var(--slate-2); border-radius: var(--r); padding: 0.85rem 0.75rem; text-align: center; cursor: pointer; transition: all .15s; background: var(--white); }
+    .time-card strong { display: block; font-size: 0.95rem; font-weight: 700; color: var(--navy); }
+    .time-card small { font-size: 0.65rem; color: var(--slate-4); margin-top: 2px; display: block; }
+    .time-card.active { border-color: var(--gold); background: var(--gold-l); }
+    .time-card.active strong { color: var(--gold); }
+
+    .roll-log-row { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--slate-1); font-size: 0.78rem; }
+    .roll-log-row:last-child { border-bottom: none; }
+    .roll-badge { font-size: 0.65rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+    .roll-badge.sent    { background: #dcfce7; color: var(--green); }
+    .roll-badge.pending { background: var(--gold-l); color: var(--gold); }
+    .roll-badge.special { background: #e8edf5; color: var(--slate-4); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin: 1rem 0; }
+    .kpi { text-align: center; background: var(--slate-1); border-radius: var(--r); padding: 0.85rem; }
+    .kpi small { font-size: 0.7rem; color: var(--slate-4); }
+    .kpi strong { display: block; font-size: 1.5rem; font-weight: 700; color: var(--navy); }
+
+    .friends-search { position: relative; margin-bottom: 1rem; }
+    .friends-search i { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--slate-3); }
+    .friends-search input { padding-left: 2.25rem; }
+    .friend-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; padding: 0.75rem 1rem; border-radius: var(--r); font-size: 0.8rem; align-items: center; transition: background .15s; }
+    .friend-row:hover { background: var(--slate-1); }
+    .friend-row + .friend-row { border-top: 1px solid var(--slate-1); }
+    .friend-row b { font-weight: 600; font-size: 0.83rem; }
+    .friend-row span { color: var(--slate-4); font-size: 0.75rem; }
+    .table-head { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; padding: 0.5rem 1rem; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--slate-3); border-bottom: 1px solid var(--slate-2); margin-bottom: 0.25rem; }
+
+    .profile-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; }
+    .profile-head h2 { font-size: 1.2rem; font-weight: 700; }
+    .profile-head p { font-size: 0.78rem; color: var(--slate-4); margin-top: 0.25rem; }
+    .edit-btn { font-family: 'Kanit', sans-serif; font-size: 0.78rem; font-weight: 600; padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid var(--slate-2); background: var(--white); cursor: pointer; transition: all .15s; }
+    .edit-btn:hover { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+    .profile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .profile-stat small { font-size: 0.68rem; color: var(--slate-4); text-transform: uppercase; letter-spacing: .08em; }
+    .profile-stat strong { display: block; font-size: 0.9rem; font-weight: 600; margin-top: 0.2rem; color: var(--navy); }
+
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    #toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      background: var(--navy); color: var(--white);
+      padding: 0.85rem 1.25rem;
+      border-radius: var(--rb);
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: 0 10px 40px rgba(15,23,42,.25);
+      display: flex; align-items: center; gap: 0.75rem;
+      font-size: 0.82rem; font-weight: 500;
+      z-index: 100;
+      transform: translateY(120%);
+      opacity: 0;
+      transition: transform .3s ease, opacity .3s ease;
+      pointer-events: none;
+      max-width: 340px;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15,23,42,.5);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 50; padding: 1rem;
+      opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .modal-overlay.show { opacity: 1; pointer-events: all; }
+    .modal { background: var(--white); border-radius: var(--rb); width: 100%; max-width: 420px; padding: 2rem; text-align: center; box-shadow: 0 20px 60px rgba(15,23,42,.25); transform: scale(.95); transition: transform .2s; }
+    .modal-overlay.show .modal { transform: scale(1); }
+    .modal-icon { width: 64px; height: 64px; border-radius: 50%; background: #fee2e2; color: var(--red); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin: 0 auto 1.25rem; }
+    .modal h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .modal p { font-size: 0.82rem; color: var(--slate-4); margin-bottom: 1.5rem; }
+    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .btn-cancel { font-family: 'Kanit', sans-serif; padding: 0.7rem 1rem; border-radius: var(--r); border: 1px solid var(--slate-2); background: var(--slate-1); cursor: pointer; font-size: 0.85rem; font-weight: 500; }
+    .btn-cancel:hover { background: var(--slate-2); }
+    .btn-logout-confirm { font-family: 'Kanit', sans-serif; padding: 0.7rem 1rem; border-radius: var(--r); border: none; background: var(--red); color: var(--white); cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+    .btn-logout-confirm:hover { background: #dc2626; }
+
+    .hidden { display: none !important; }
+    .scroll-panel { max-height: 320px; overflow-y: auto; padding-right: 4px; }
+    .sub-h { font-size: 0.88rem; font-weight: 700; color: var(--navy); margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between; }
+    .count-pill { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--gold-l); color: var(--gold); }
+    .count-pill.red { background: #fee2e2; color: var(--red); }
+
+    @media (max-width: 900px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .quick-grid { grid-template-columns: 1fr 1fr; }
+      .grid-2, .status-layout, .rollcall-layout { grid-template-columns: 1fr; }
+      .profile-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .quick-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .friend-row, .table-head { grid-template-columns: 1fr 1fr; }
+      .page { padding: 1rem; }
+      .topbar { padding: 0 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo" onclick="showPage('dashboard')" title="กลับหน้าหลัก">
+      <div class="logo-icon"><i class="fa-solid fa-jet-fighter"></i></div>
+      <div class="logo-text"><strong>AirCadet</strong><span>NEXT</span></div>
+    </div>
+
+    <button class="nav-link active" onclick="showPage('dashboard')"><i class="fa-solid fa-chart-pie"></i><span>สถานะกำลังพล</span></button>
+    <button class="nav-link" onclick="showPage('rollcall')"><i class="fa-solid fa-list-check"></i><span>จำหน่ายยอด</span></button>
+    <button class="nav-link" onclick="showPage('status')"><i class="fa-solid fa-location-dot"></i><span>สถานะ นนอ.</span></button>
+    <button class="nav-link" onclick="showPage('friends')"><i class="fa-solid fa-users"></i><span>เพื่อนร่วมรุ่น</span></button>
+
+    <div class="sidebar-divider"></div>
+
+    <button class="nav-link" onclick="showPage('notac')"><i class="fa-solid fa-file-lines"></i><span>การข่าว</span></button>
+    <button class="nav-link" onclick="showPage('train')"><i class="fa-solid fa-person-military-pointing"></i><span>ยุทธการ</span></button>
+    <button class="nav-link" onclick="showPage('supply')"><i class="fa-solid fa-parachute-box"></i><span>ส่งกำลังบำรุง</span></button>
+    <button class="nav-link" onclick="showPage('special')"><i class="fa-solid fa-camera"></i><span>กิจการพิเศษ</span></button>
+    <button class="nav-link" onclick="showPage('hospital')"><i class="fa-solid fa-house-medical"></i><span>โรงพยาบาล</span></button>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-divider"></div>
+      <button class="nav-link" onclick="showPage('profile')"><i class="fa-solid fa-user-gear"></i><span>โปรไฟล์ของฉัน</span></button>
+      <button class="nav-link danger" onclick="openLogoutModal()"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>ออกจากระบบ</span></button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">สถานะกำลังพล</h1>
+        <p id="topbar-sub">ภาพรวมยอดกำลังพลและคำสั่งด่วน</p>
+      </div>
+      <div class="topbar-right">
+        <div class="badge-notify"><i class="fa-regular fa-bell"></i><span class="badge-dot"></span></div>
+        <div class="user-pill">
+          <div class="user-avatar" id="user-initial">?</div>
+          <div class="user-pill-text">
+            <strong id="user-display-name">กำลังโหลด...</strong>
+            <small id="user-display-rank">—</small>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- PAGE: DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="welcome-banner">
+        <div>
+          <h1>สวัสดีครับ, <span id="welcome-name">Cadet</span> 🫡</h1>
+          <p>ยินดีต้อนรับเข้าสู่ระบบจัดการฐานข้อมูลกองร้อยและตรวจสอบสิทธิ์</p>
+          <p style="margin-top:.5rem;font-size:.75rem;color:rgba(255,255,255,.4)">
+            สังกัด: <strong id="user-display-battalion" style="color:rgba(255,255,255,.7)">—</strong>
+            &nbsp;·&nbsp; ชั้นปีศึกษา: <strong id="user-display-year" style="color:rgba(255,255,255,.7)">—</strong>
+          </p>
+        </div>
+        <div class="role-badge">
+          <small>ระดับสิทธิ์</small>
+          <strong id="user-role">—</strong>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon gold"><i class="fa-solid fa-users"></i></div><div><small>กำลังพลทั้งหมด</small><strong>42</strong></div></div>
+        <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><div><small>มาแถวปกติ</small><strong>39</strong></div></div>
+        <div class="stat-card"><div class="stat-icon red"><i class="fa-solid fa-user-minus"></i></div><div><small>ขาด / ลา</small><strong>3</strong></div></div>
+        <div class="stat-card"><div class="stat-icon navy"><i class="fa-solid fa-clock"></i></div><div><small>แถวล่าสุด</small><strong>0530</strong></div></div>
+      </div>
+
+      <!-- ADMIN PANEL (hidden by default) -->
+      <div id="admin-panel" class="hidden">
+        <div class="admin-section-label">ศูนย์ควบคุมและอนุมัติสิทธิ์ผู้ใช้งาน</div>
+        <div class="grid-2" style="margin-bottom:1.75rem">
+          <div class="card">
+            <div class="sub-h">รอตรวจสอบและยืนยันตัวตน <span class="count-pill red" id="pending-count">0</span></div>
+            <div class="scroll-panel" id="pending-users-list"><p style="font-size:.78rem;color:var(--slate-3);text-align:center;padding:2rem 0">ไม่มีใบสมัครค้างรอ 👍</p></div>
+          </div>
+          <div class="card">
+            <div class="sub-h">บัญชีทหารในระบบทั้งหมด <span class="count-pill" id="total-count">0</span></div>
+            <div class="scroll-panel" id="approved-users-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-heading">ปุ่มสั่งการด่วน</div>
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:1.5rem;align-items:start">
+        <div class="quick-grid" style="margin-bottom:0">
+          <a href="cadet-status.html" class="quick-card featured">
+            <div class="qc-icon navy"><i class="fa-solid fa-chart-line"></i></div>
+            <div><h3>ยอดกำลังพล 5 ชั้นปี <span class="new-badge">ใหม่</span></h3><p>ดูและแก้ไขรายงานยอดกำลังพล ลา ป่วย ขาด ทั้ง 5 ชั้นปีในสังกัดกองพัน</p></div>
+          </a>
+          <button class="quick-card" onclick="showPage('friends')">
+            <div class="qc-icon gold"><i class="fa-solid fa-users"></i></div>
+            <div><h3>รายชื่อเพื่อนร่วมรุ่น</h3><p>ดูรายชื่อ ยศ สังกัดเพื่อนร่วมชั้นที่ผ่านการยืนยันแล้ว</p></div>
+          </button>
+          <button class="quick-card" onclick="showPage('rollcall')">
+            <div class="qc-icon blue"><i class="fa-solid fa-list-check"></i></div>
+            <div><h3>จำหน่ายยอด</h3><p>รับทราบแถว 0530, 1800, 2000, 2100 และแถวปล่อยพักบ้าน</p></div>
+          </button>
+          <button class="quick-card" onclick="showPage('profile')">
+            <div class="qc-icon purple"><i class="fa-solid fa-user-gear"></i></div>
+            <div><h3>แก้ไขโปรไฟล์</h3><p>อัปเดตยศ ชื่อจริง เบอร์โทรศัพท์ และรายละเอียดตัวตน</p></div>
+          </button>
+          <a id="admin-add-user-btn" href="add-user.html" class="quick-card hidden" style="background:linear-gradient(135deg,var(--gold),#b45309);border-color:transparent;color:white">
+            <div class="qc-icon navy"><i class="fa-solid fa-user-plus"></i></div>
+            <div><h3>เพิ่มผู้ใช้งานใหม่</h3><p style="color:rgba(255,255,255,.6)">สิทธิ์ระดับแอดมิน เพิ่มรายชื่อสมาชิกรุ่นโดยตรง</p></div>
+          </a>
+        </div>
+
+        <div class="card" style="padding:1.25rem 1.5rem">
+          <div class="sub-h" style="margin-bottom:0.25rem">ข่าวสาร & ประกาศด่วน</div>
+          <div class="news-item"><span class="news-tag red">ประกาศด่วน</span><h4>กำหนดการซ้อมพิธีประดับยศประจำปี</h4><time>2 ชั่วโมงที่แล้ว</time></div>
+          <div class="news-item"><span class="news-tag navy">ระบบ</span><h4>เปิดใช้งานระบบจัดกำลังพลและตรวจยอด 5 ชั้นปี</h4><time>ล่าสุด</time></div>
+          <div class="news-item"><span class="news-tag green">กิจกรรมเหล่า</span><h4>เปิดลงทะเบียนแข่งฟุตบอลสามัคคีสี่เหล่าทัพ</h4><time>3 วันที่แล้ว</time></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: STATUS -->
+    <div id="page-status" class="page">
+      <div class="section-heading">สถานะ นนอ. (อยู่นอก/ในสถานศึกษา)</div>
+      <div class="status-layout">
+        <div class="card">
+          <div class="sub-h">รายงานสถานะ</div>
+          <div class="choice-grid">
+            <button class="choice-btn active in" data-status="ภายในสถานศึกษา">🏠 ภายในสถานศึกษา<span>In Campus</span></button>
+            <button class="choice-btn out" data-status="ภายนอกสถานศึกษา">🚶 ภายนอกสถานศึกษา<span>Out of Campus</span></button>
+          </div>
+          <div id="reasonBlock" class="hidden">
+            <label>เหตุผล *</label>
+            <div class="reason-grid">
+              <button class="reason-btn">ลากิจ</button>
+              <button class="reason-btn">ลาป่วย</button>
+              <button class="reason-btn">กลับบ้าน</button>
+              <button class="reason-btn">พบแพทย์</button>
+              <button class="reason-btn">กิจกรรมของกรม นนอ.รอ.ฯ</button>
+              <button class="reason-btn">กิจกรรมของ กวท.ฯ</button>
+              <button class="reason-btn">กิจกรรมของ กกศ.ฯ</button>
+              <button class="reason-btn">กิจกรรมของ กพล.ฯ</button>
+              <button class="reason-btn">กิจกรรมภายใน ทอ.</button>
+              <button class="reason-btn">กิจกรรมภายนอก ทอ.</button>
+              <button class="reason-btn">อื่นๆ</button>
+            </div>
+          </div>
+          <label for="statusNote">หมายเหตุ (ถ้ามี)</label>
+          <textarea id="statusNote" placeholder="ระบุรายละเอียดเพิ่มเติม..."></textarea>
+          <button class="btn-primary" id="saveStatus">บันทึกสถานะ</button>
+        </div>
+        <div class="card">
+          <div class="sub-h">สถานะปัจจุบัน</div>
+          <div class="profile-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:1.25rem">
+            <div class="profile-stat"><small>ชื่อ</small><strong id="status-name">—</strong></div>
+            <div class="profile-stat"><small>กองพัน</small><strong id="status-battalion">—</strong></div>
+            <div class="profile-stat"><small>ชั้นปี</small><strong id="status-year">—</strong></div>
+            <div class="profile-stat"><small>รุ่น</small><strong id="status-gen">—</strong></div>
+          </div>
+          <div class="sub-h">ประวัติการรายงาน</div>
+          <div id="historyList">
+            <div class="history-row"><span><b class="hbadge in">ภายใน</b></span><time>21/6/2569 18:58</time></div>
+            <div class="history-row"><span><b class="hbadge out">ภายนอก</b> กลับบ้าน</span><time>19/6/2569 11:08</time></div>
+            <div class="history-row"><span><b class="hbadge in">ภายใน</b></span><time>14/6/2569 19:07</time></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: ROLLCALL -->
+    <div id="page-rollcall" class="page">
+      <div class="section-heading">ระบบจำหน่ายยอด</div>
+      <div class="rollcall-layout">
+        <div class="card">
+          <div class="sub-h">เลือกแถวที่ต้องการรายงาน</div>
+          <div class="schedule-grid">
+            <div class="time-card active" data-row="0530"><strong>0530</strong><small>จ–ศ เช้า</small></div>
+            <div class="time-card" data-row="1800"><strong>1800</strong><small>แถวเย็น</small></div>
+            <div class="time-card" data-row="2000"><strong>2000</strong><small>ศ–อา กลางคืน</small></div>
+            <div class="time-card" data-row="2100"><strong>2100</strong><small>แถวกองพัน</small></div>
+            <div class="time-card" data-row="พักบ้าน" style="grid-column:span 2"><strong>พักบ้าน</strong><small>แถวปล่อยพักบ้าน</small></div>
+          </div>
+          <label for="rollNote">หมายเหตุยอด</label>
+          <textarea id="rollNote" placeholder="เช่น มีฝึก มีกิจกรรม..."></textarea>
+          <button class="btn-primary" id="submitRoll">รับทราบแถว 0530</button>
+        </div>
+        <div class="card">
+          <div class="sub-h">ยอดกำลังพล มว.2 ร้อย.2 พัน.5</div>
+          <div class="kpi-grid">
+            <div class="kpi"><small>ทั้งหมด</small><strong>42</strong></div>
+            <div class="kpi"><small>มาแถว</small><strong style="color:var(--green)">39</strong></div>
+            <div class="kpi"><small>ขาด/ลา</small><strong style="color:var(--red)">3</strong></div>
+          </div>
+          <p style="font-size:.72rem;color:var(--slate-3);margin-bottom:.85rem">การแก้ยอดเปิดให้เฉพาะนักเรียนบังคับบัญชาหรือชั้นปีที่ 5 เท่านั้น</p>
+          <div id="rollLog">
+            <div class="roll-log-row"><span><b>0530</b> แถวเช้า</span><span class="roll-badge sent">ส่งแล้ว</span></div>
+            <div class="roll-log-row"><span><b>1800</b> แถวเย็น</span><span class="roll-badge pending">รอดำเนินการ</span></div>
+            <div class="roll-log-row"><span><b>2000</b> ศ–อา กลางคืน</span><span class="roll-badge special">เฉพาะวัน</span></div>
+            <div class="roll-log-row"><span><b>2100</b> แถวกองพัน</span><span class="roll-badge pending">รอดำเนินการ</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: FRIENDS -->
+    <div id="page-friends" class="page">
+      <div class="section-heading">รายชื่อเพื่อนร่วมรุ่น</div>
+      <div class="card">
+        <div style="display:flex;gap:1rem;margin-bottom:1rem;flex-wrap:wrap">
+          <div class="friends-search" style="flex:1;min-width:200px">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="friendSearch" placeholder="ค้นชื่อ สังกัด หรือสาขา" />
+          </div>
+          <div style="min-width:180px">
+            <select id="friendFilter">
+              <option>ชั้นปีที่ 3 / ตท.65 / นนอ.72</option>
+              <option>ชั้นปีที่ 1 ตอน 2</option>
+              <option>ชั้นปีที่ 2</option>
+              <option>ชั้นปีที่ 4</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-head"><span>ชื่อ</span><span>สังกัด</span><span>ชั้นปี / รุ่น</span><span>สาขา / ตอน</span></div>
+        <div id="friendList">
+          <div class="friend-row"><b>นนอ. พิชญุตม์ แหวนแก้ว</b><span>มว.2 ร้อย.2 พัน.5</span><span>ปี 3 · นนอ.72</span><span>คอมพิวเตอร์</span></div>
+          <div class="friend-row"><b>นนอ. ธนกฤต วัฒนาพงศ์</b><span>มว.1 ร้อย.2 พัน.5</span><span>ปี 3 · นนอ.72</span><span>คอมพิวเตอร์</span></div>
+          <div class="friend-row"><b>นนอ. ภัทรพล ศรีนวล</b><span>มว.3 ร้อย.1 พัน.5</span><span>ปี 3 · นนอ.72</span><span>อากาศยาน</span></div>
+          <div class="friend-row"><b>นนอ. กิตติพัฒน์ ใจตรง</b><span>มว.2 ร้อย.3 พัน.4</span><span>ปี 3 · นนอ.72</span><span>เครื่องกล</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: PROFILE -->
+    <div id="page-profile" class="page">
+      <div class="section-heading">โปรไฟล์ของฉัน</div>
+      <div class="card" style="max-width:700px">
+        <div class="profile-head">
+          <div>
+            <h2 id="profile-fullname">—</h2>
+            <p id="profile-sub">—</p>
+          </div>
+          <button class="edit-btn" id="editProfile">แก้ไข</button>
+        </div>
+
+        <!-- Summary View -->
+        <div id="profileSummary">
+          <div class="profile-grid">
+            <div class="profile-stat"><small>ยศ / ชื่อ-สกุล</small><strong id="ps-name">—</strong></div>
+            <div class="profile-stat"><small>สังกัด</small><strong id="ps-company">—</strong></div>
+            <div class="profile-stat"><small>ชั้นปี</small><strong id="ps-year">—</strong></div>
+            <div class="profile-stat"><small>รุ่น นนอ.</small><strong id="ps-nnclass">—</strong></div>
+            <div class="profile-stat"><small>เบอร์โทรศัพท์</small><strong id="ps-phone">—</strong></div>
+            <div class="profile-stat"><small>สาขา</small><strong id="ps-squadron_class">—</strong></div>
+            <div class="profile-stat"><small>ตำแหน่ง</small><strong id="ps-position">—</strong></div>
+            
+          </div>
+        </div>
+
+        <!-- Edit Form -->
+        <div id="profileForm" class="hidden">
+          <div class="form-grid-2">
+            <div><label>ยศ</label><input type="text" id="pf-rank" /></div>
+            <div><label>ชื่อจริง</label><input type="text" id="pf-firstname" /></div>
+            <div><label>นามสกุล</label><input type="text" id="pf-lastname" /></div>
+            <div><label>เบอร์โทรศัพท์</label><input type="text" id="pf-phone" placeholder="ระบุเบอร์โทรศัพท์" /></div>
+            <div><label>สังกัด (กองร้อย)</label><input type="text" id="pf-company" /></div>
+            <div><label>ชั้นปีการศึกษา</label><input type="text" id="pf-year" /></div>
+            <div><label>รุ่น ตท.</label><input type="text" id="pf-ttclass" placeholder="เช่น ตท.65" /></div>
+            <div><label>รุ่น นนอ.</label><input type="text" id="pf-nnclass" placeholder="เช่น นนอ.72" /></div>
+            <div><label>กรณีชั้นปีที่ 1 (ตอน)</label><input type="text" id="pf-section" placeholder="เช่น ตอน 2" /></div>
+            <div><label>อีเมล</label><input type="text" id="pf-email" placeholder="name@example.com" /></div>
+            <div><label>รุ่น นนอ. (เลขรุ่น)</label><input type="number" id="pf-generation" placeholder="เช่น 72" /></div>
+            <div><label>โรคประจำตัว / ประวัติการแพ้ยา</label><input type="text" id="pf-chronic" placeholder="ไม่มีให้ระบุ (-)" /></div>
+          </div>
+          <button class="btn-primary" id="saveProfile">บันทึกโปรไฟล์</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLACEHOLDER PAGES -->
+    <div id="page-notac" class="page">
+      <div class="section-heading">การข่าว</div>
+      <iframe src="notac.html" style="width:100%; height:calc(100vh - 120px); border:none; border-radius:1.25rem;"></iframe>
+    </div>
+    <div id="page-train" class="page">
+      <div class="section-heading">ยุทธการ</div>
+      <div class="card" style="text-align:center;padding:3rem;color:var(--slate-3)"><i class="fa-solid fa-person-military-pointing" style="font-size:2.5rem;margin-bottom:1rem;color:var(--slate-2)"></i><p>หน้านี้อยู่ระหว่างการพัฒนา</p></div>
+    </div>
+    <div id="page-supply" class="page">
+      <div class="section-heading">ส่งกำลังบำรุง</div>
+      <iframe src="maintenance-3d.html" style="width:100%; height:calc(100vh - 120px); border:none; border-radius:1.25rem;"></iframe>
+    </div>
+    <div id="page-special" class="page">
+      <div class="section-heading">กิจการพิเศษ</div>
+      <div class="card" style="text-align:center;padding:3rem;color:var(--slate-3)"><i class="fa-solid fa-camera" style="font-size:2.5rem;margin-bottom:1rem;color:var(--slate-2)"></i><p>หน้านี้อยู่ระหว่างการพัฒนา</p></div>
+    </div>
+    <div id="page-hospital" class="page">
+      <div class="section-heading">โรงพยาบาล รร.นนก.</div>
+      <div class="card" style="text-align:center;padding:3rem;color:var(--slate-3)"><i class="fa-solid fa-house-medical" style="font-size:2.5rem;margin-bottom:1rem;color:var(--slate-2)"></i><p>หน้านี้อยู่ระหว่างการพัฒนา</p></div>
+    </div>
+
+  </div><!-- /.main -->
+</div><!-- /.shell -->
+
+<!-- LOGOUT MODAL -->
+<div id="logout-modal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></div>
+    <h3>ยืนยันออกจากระบบ?</h3>
+    <p>คุณจะต้องระบุรหัสความปลอดภัยใหม่อีกครั้งเพื่อเข้าถึงฐานข้อมูล</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeLogoutModal()">ยกเลิก</button>
+      <button class="btn-logout-confirm" onclick="confirmLogout()">ออกจากระบบ</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">
+  <i id="toast-icon" class="fa-solid fa-circle-info" style="color:var(--gold)"></i>
+  <span id="toast-text">ข้อความแจ้งเตือน</span>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const API_BASE = 'http://localhost:5000'; // ← แก้เป็น URL จริงตอน deploy
+
+/* ============================================================
+   UTILITY: Toast
+   ============================================================ */
+let _toastTimer;
+function showToast(msg, icon = 'fa-circle-info', color = 'var(--gold)') {
+  clearTimeout(_toastTimer);
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = msg;
+  const ic = document.getElementById('toast-icon');
+  ic.className = `fa-solid ${icon}`;
+  ic.style.color = color;
+  toast.classList.add('show');
+  _toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+/* ============================================================
+   PAGE ROUTING
+   ============================================================ */
+const pageMap = {
+  dashboard: 'สถานะกำลังพล',
+  rollcall:  'ระบบจำหน่ายยอด',
+  status:    'สถานะ นนอ.',
+  friends:   'รายชื่อเพื่อนร่วมรุ่น',
+  profile:   'โปรไฟล์ของฉัน',
+  notac:     'การข่าว',
+  train:     'ยุทธการ',
+  supply:    'ส่งกำลังบำรุง',
+  special:   'กิจการพิเศษ',
+  hospital:  'โรงพยาบาล รร.นนก.',
+};
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if (page) page.classList.add('active');
+  const btn = document.querySelector(`.nav-link[onclick="showPage('${id}')"]`);
+  if (btn) btn.classList.add('active');
+  document.getElementById('topbar-title').textContent = pageMap[id] || id;
+  document.getElementById('topbar-sub').textContent = id === 'dashboard' ? 'ภาพรวมยอดกำลังพลและคำสั่งด่วน' : '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================================
+   LOGOUT MODAL  ← แก้ไขหลัก: ทำงานได้จริง ล้างทั้ง key เดิมใหม่
+   ============================================================ */
+function openLogoutModal() {
+  document.getElementById('logout-modal').classList.add('show');
+}
+
+function closeLogoutModal() {
+  document.getElementById('logout-modal').classList.remove('show');
+}
+
+function confirmLogout() {
+  /* ล้างทุก key ที่ใช้เก็บ session ทั้งเก่าและใหม่ */
+  localStorage.removeItem('mockUser');
+  localStorage.removeItem('userData');
+  /* ปิด modal ก่อนเปลี่ยนหน้า */
+  closeLogoutModal();
+  window.location.href = 'login.html';
+}
+
+/* ============================================================
+   NORMALIZE USER  ← รวม field ทุกรูปแบบให้เป็นมาตรฐานเดียว
+   รองรับทั้ง add-user.html (snake_case) และ field เก่า (camelCase)
+   ============================================================ */
+function normalizeUser(u) {
+  return {
+    studentId   : u.student_id       || u.studentId       || '',
+    citizenId   : u.citizen_id       || u.citizenId       || '',
+    rank        : u.rank_title       || u.rank            || 'นนอ.',
+    firstName   : u.first_name       || u.firstName       || '',
+    lastName    : u.last_name        || u.lastName        || '',
+    nickname    : u.nickname         || '',
+    bloodType   : u.blood_type       || u.bloodType       || '',
+
+    company     : u.department       || u.company         || '—',
+    // ✅ year ต้องมาจาก u.year เท่านั้น ห้ามปน squadron_class
+    year        : u.year             || '',
+    // ✅ section/สาขา มาจาก squadron_class
+    section     : u.squadron_class   || u.section         || '',
+    generation  : u.class_generation || u.generation      || '',
+    ttClass     : u.tt_class         || u.ttClass         || '',
+    // ✅ nnClass ให้ใช้ generation แปลงเป็น "นนอ.XX" ถ้าไม่มี nn_class
+    nnClass     : u.nn_class         || u.nnClass
+                  || (u.class_generation ? `นนอ.${u.class_generation}` : ''),
+
+    phone       : u.phone            || '',
+    email       : u.email            || '',
+
+    chronic     : u.chronic_disease  || u.chronic         || '',
+    allergies   : u.drug_food_allergies || u.allergies    || '',
+
+    position    : u.position         || '',
+    role        : u.role             || 'cadet',
+    username    : u.username         || '',
+  };
+}
+
+/* ============================================================
+  APPLY USER PROFILE
+   ============================================================ */
+function applyUserProfile(rawUser) {
+  const u = normalizeUser(rawUser);
+  const fullName = `${u.rank} ${u.firstName} ${u.lastName}`.trim();
+  // ✅ year เป็นตัวเลขชั้นปี เช่น "3" → "ชั้นปีที่ 3"
+  const yearStr  = u.year ? `ชั้นปีที่ ${u.year}` : '—';
+
+  /* คำนวณกองพันจากชื่อกองร้อย */
+  const companyNum = parseInt((u.company.match(/\d+/) || [])[0]) || 0;
+  const battalion  = companyNum <= 2 ? 'กองพันที่ 1' : companyNum <= 4 ? 'กองพันที่ 2' : u.company;
+
+  /* ── Topbar ── */
+  document.getElementById('user-display-name').textContent = fullName;
+  document.getElementById('user-display-rank').textContent = u.company;
+  document.getElementById('user-initial').textContent      = u.firstName.charAt(0) || '?';
+
+  /* ── Welcome Banner ── */
+  document.getElementById('welcome-name').textContent           = fullName;
+  document.getElementById('user-display-battalion').textContent = battalion;
+  document.getElementById('user-display-year').textContent      = yearStr;
+  document.getElementById('user-role').textContent =
+    u.role === 'admin' ? 'ผู้ดูแลระบบ (Admin)' : 'นักเรียนทหารอากาศ (Cadet)';
+
+  /* ── Admin panel ── */
+  if (u.role === 'admin') {
+    document.getElementById('admin-add-user-btn').classList.remove('hidden');
+    document.getElementById('admin-panel').classList.remove('hidden');
+  }
+
+  /* ── Status page ── */
+  document.getElementById('status-name').textContent      = fullName;
+  document.getElementById('status-battalion').textContent = u.company;
+  document.getElementById('status-year').textContent      = u.year  || '—';
+  document.getElementById('status-gen').textContent       = u.nnClass || u.generation || '—';
+
+  /* ── Profile page ── */
+  loadProfilePage(u, fullName, yearStr);
+}
+
+function loadProfilePage(u, fullName, yearStr) {
+  if (!fullName) fullName = `${u.rank} ${u.firstName} ${u.lastName}`.trim();
+  if (!yearStr)  yearStr  = u.year ? `ชั้นปีที่ ${u.year}` : 'ไม่ระบุ';
+
+  const genLabel = u.generation ? `รุ่นที่ ${u.generation}` : (u.nnClass || '—');
+
+  document.getElementById('profile-fullname').textContent = fullName;
+  document.getElementById('profile-sub').textContent      = `${u.company} · ${yearStr}`;
+
+  // ── Summary ──
+  document.getElementById('ps-name').textContent          = fullName;
+  document.getElementById('ps-company').textContent       = u.company      || '—';
+  document.getElementById('ps-year').textContent          = yearStr;
+  document.getElementById('ps-nnclass').textContent       = u.nnClass      || '—';
+  document.getElementById('ps-phone').textContent         = u.phone        || '—';
+  document.getElementById('ps-squadron_class').textContent = u.section     || '—'; // สาขา/ตอน
+  document.getElementById('ps-position').textContent      = u.position     || '—';
+  // ── Form pre-fill ──
+  document.getElementById('pf-rank').value       = u.rank       || '';
+  document.getElementById('pf-firstname').value  = u.firstName  || '';
+  document.getElementById('pf-lastname').value   = u.lastName   || '';
+  document.getElementById('pf-phone').value      = u.phone      || '';
+  document.getElementById('pf-company').value    = u.company    || '';
+  document.getElementById('pf-year').value       = u.year       || '';
+  document.getElementById('pf-ttclass').value    = u.ttClass    || '';
+  document.getElementById('pf-nnclass').value    = u.nnClass    || '';
+  document.getElementById('pf-section').value    = u.section    || '';
+  document.getElementById('pf-email').value      = u.email      || '';
+  document.getElementById('pf-generation').value = u.generation || '';
+  document.getElementById('pf-chronic').value    = u.chronic
+                                                  ? (u.allergies ? `${u.chronic} / ${u.allergies}` : u.chronic)
+                                                  : (u.allergies || '');
+}
+
+/* ============================================================
+   INIT  ← อ่าน 'mockUser' เป็นหลัก, fallback 'userData' (key เก่า) แล้ว normalize เป็น mockUser
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  /* รองรับทั้ง key ใหม่ (mockUser) และ key เก่า (userData) */
+  let raw = localStorage.getItem('mockUser');
+  if (!raw) {
+    /* fallback: ถ้ามี userData (login เก่า) ให้ migrate มาเป็น mockUser */
+    const oldRaw = localStorage.getItem('userData');
+    if (oldRaw) {
+      localStorage.setItem('mockUser', oldRaw);
+      localStorage.removeItem('userData');
+      raw = oldRaw;
+    }
+  }
+
+  if (!raw) {
+    window.location.href = 'login.html';
+    return;
+  }
+
+  let user;
+  try { user = JSON.parse(raw); }
+  catch { localStorage.removeItem('mockUser'); window.location.href = 'login.html'; return; }
+
+  applyUserProfile(user);
+
+  /* ── Status page: choice buttons ── */
+  document.querySelectorAll('.choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('active','in','out'));
+      const s = btn.dataset.status;
+      btn.classList.add('active', s === 'ภายในสถานศึกษา' ? 'in' : 'out');
+      document.getElementById('reasonBlock').classList.toggle('hidden', s === 'ภายในสถานศึกษา');
+    });
+  });
+
+  document.querySelectorAll('.reason-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.reason-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  document.getElementById('saveStatus').addEventListener('click', () => {
+    showToast('บันทึกสถานะเรียบร้อยแล้ว', 'fa-circle-check', 'var(--green)');
+  });
+
+  /* ── Roll-call ── */
+  let selectedRow = '0530';
+  document.querySelectorAll('.time-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.time-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      selectedRow = card.dataset.row;
+      document.getElementById('submitRoll').textContent = `รับทราบแถว ${selectedRow}`;
+    });
+  });
+
+  document.getElementById('submitRoll').addEventListener('click', () => {
+    const row = document.createElement('div');
+    row.className = 'roll-log-row';
+    row.innerHTML = `<span><b>${selectedRow}</b> รับทราบแล้ว</span><span class="roll-badge sent">รับทราบ</span>`;
+    document.getElementById('rollLog').prepend(row);
+    showToast(`รับทราบแถว ${selectedRow} เรียบร้อย!`, 'fa-circle-check', 'var(--green)');
+  });
+
+  /* ── Friends search ── */
+  document.getElementById('friendSearch').addEventListener('input', e => {
+    const kw = e.target.value.toLowerCase();
+    document.querySelectorAll('#friendList .friend-row').forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(kw) ? '' : 'none';
+    });
+  });
+
+  /* ── Profile: toggle edit/view ── */
+  document.getElementById('editProfile').addEventListener('click', () => {
+    document.getElementById('profileSummary').classList.add('hidden');
+    document.getElementById('profileForm').classList.remove('hidden');
+    document.getElementById('editProfile').classList.add('hidden');
+  });
+
+  /* ── Profile: save  ← แก้ BUG-10: เรียก API ไป backend จริง ก่อนค่อยเขียน localStorage ── */
+  document.getElementById('saveProfile').addEventListener('click', async () => {
+    const raw2 = localStorage.getItem('mockUser');
+    if (!raw2) return;
+    const user2 = JSON.parse(raw2);
+
+    if (!user2.username) {
+      showToast('ไม่พบชื่อผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่', 'fa-circle-exclamation', 'var(--red)');
+      return;
+    }
+
+    const pfRank       = document.getElementById('pf-rank').value.trim();
+    const pfFirstName  = document.getElementById('pf-firstname').value.trim();
+    const pfLastName   = document.getElementById('pf-lastname').value.trim();
+    const pfPhone      = document.getElementById('pf-phone').value.trim();
+    const pfCompany    = document.getElementById('pf-company').value.trim();
+    const pfYear       = document.getElementById('pf-year').value.trim();
+    const pfTtClass    = document.getElementById('pf-ttclass').value.trim();
+    const pfNnClass    = document.getElementById('pf-nnclass').value.trim();
+    const pfSection    = document.getElementById('pf-section').value.trim();
+    const pfEmail      = document.getElementById('pf-email').value.trim();
+    const pfGeneration = document.getElementById('pf-generation').value.trim();
+    const pfChronic    = document.getElementById('pf-chronic').value.trim();
+
+    // ── payload สำหรับ backend (เฉพาะคอลัมน์ที่มีจริงใน DB) ──
+    const payload = {
+      rank_title:       pfRank,
+      first_name:       pfFirstName,
+      last_name:        pfLastName,
+      phone:            pfPhone,
+      department:       pfCompany,
+      year:             pfYear,
+      squadron_class:   pfSection,
+      class_generation: pfGeneration,
+      chronic_disease:  pfChronic,
+    };
+
+    const saveBtn = document.getElementById('saveProfile');
+    const originalBtnText = saveBtn.textContent;
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'กำลังบันทึก...';
+
+    try {
+      const resp = await fetch(`${API_BASE}/api/users/${encodeURIComponent(user2.username)}/profile`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-username': user2.username,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      let data;
+      try { data = await resp.json(); } catch { data = {}; }
+
+      if (!resp.ok || !data.success) {
+        throw new Error(data.message || 'บันทึกโปรไฟล์ไปยังเซิร์ฟเวอร์ไม่สำเร็จ');
+      }
+
+      // ── บันทึกลง localStorage เฉพาะเมื่อ backend ยืนยันสำเร็จแล้วเท่านั้น ──
+      user2.rank       = pfRank;       user2.rank_title       = pfRank;
+      user2.firstName  = pfFirstName;  user2.first_name       = pfFirstName;
+      user2.lastName   = pfLastName;   user2.last_name        = pfLastName;
+      user2.phone      = pfPhone;
+      user2.company    = pfCompany;    user2.department       = pfCompany;
+      user2.year       = pfYear;
+      user2.ttClass    = pfTtClass;
+      user2.nnClass    = pfNnClass;
+      user2.section    = pfSection;    user2.squadron_class   = pfSection;
+      user2.email      = pfEmail;
+      user2.generation = pfGeneration; user2.class_generation = pfGeneration;
+      user2.chronic    = pfChronic;    user2.chronic_disease  = pfChronic;
+
+      localStorage.setItem('mockUser', JSON.stringify(user2));
+      applyUserProfile(user2);
+
+      document.getElementById('profileSummary').classList.remove('hidden');
+      document.getElementById('profileForm').classList.add('hidden');
+      document.getElementById('editProfile').classList.remove('hidden');
+
+      showToast('บันทึกโปรไฟล์เรียบร้อยแล้ว', 'fa-circle-check', 'var(--green)');
+    } catch (err) {
+      console.error(err);
+      showToast(err.message || 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาลองใหม่', 'fa-circle-exclamation', 'var(--red)');
+      // ไม่แตะ localStorage และไม่สลับกลับไปหน้า summary เพื่อให้ผู้ใช้แก้ไขและลองบันทึกใหม่ได้
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = originalBtnText;
+    }
+  });
+});
+</script>
+</body>
+</html>
