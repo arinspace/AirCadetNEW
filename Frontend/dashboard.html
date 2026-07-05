@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AirCadet NEXT — Dashboard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="fonts/kanit-local.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <style>
@@ -282,17 +280,32 @@
     .time-card.active { border-color: var(--gold); background: var(--gold-l); }
     .time-card.active strong { color: var(--gold); }
 
-    .roll-log-row { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--slate-1); font-size: 0.78rem; }
+    .roll-log-row { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--slate-1); font-size: 0.78rem; gap: 0.75rem; }
     .roll-log-row:last-child { border-bottom: none; }
-    .roll-badge { font-size: 0.65rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+    .roll-log-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .roll-log-main .rl-title { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+    .roll-log-main .rl-note { color: var(--slate-4); font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 320px; }
+    .roll-log-main .rl-meta { color: var(--slate-3); font-size: 0.68rem; }
+    .roll-badge { font-size: 0.65rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; flex-shrink: 0; }
     .roll-badge.sent    { background: #dcfce7; color: var(--green); }
     .roll-badge.pending { background: var(--gold-l); color: var(--gold); }
     .roll-badge.special { background: #e8edf5; color: var(--slate-4); }
+    .battalion-tag { font-size: 0.62rem; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: #e8edf5; color: var(--navy-3); flex-shrink: 0; }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin: 1rem 0; }
     .kpi { text-align: center; background: var(--slate-1); border-radius: var(--r); padding: 0.85rem; }
     .kpi small { font-size: 0.7rem; color: var(--slate-4); }
     .kpi strong { display: block; font-size: 1.5rem; font-weight: 700; color: var(--navy); }
+
+    .leave-choice-btn { font-family: 'Kanit', sans-serif; padding: 0.75rem 0.5rem; border-radius: var(--r); border: 2px solid var(--slate-2); background: var(--white); cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: all .15s; text-align: center; }
+    .leave-choice-btn:hover { border-color: var(--gold); }
+    .leave-choice-btn.active { border-color: var(--gold); background: var(--gold-l); color: var(--gold); }
+    .leave-detail-tag { display: inline-block; font-size: 0.68rem; font-weight: 600; padding: 1px 8px; border-radius: 99px; background: var(--slate-1); color: var(--navy-3); margin-right: 4px; }
+
+    .scope-toggle { display: flex; align-items: center; gap: 0.4rem; background: var(--slate-1); padding: 4px; border-radius: 99px; border: 1px solid var(--slate-2); }
+    .scope-toggle button { font-family: 'Kanit', sans-serif; border: none; background: none; padding: 0.4rem 0.9rem; border-radius: 99px; font-size: 0.72rem; font-weight: 600; cursor: pointer; color: var(--slate-4); transition: all .15s; }
+    .scope-toggle button.active { background: var(--gold); color: var(--white); box-shadow: 0 2px 8px rgba(217,119,6,.3); }
+    .scope-note { font-size: 0.7rem; color: var(--slate-3); display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem; }
 
     .friends-search { position: relative; margin-bottom: 1rem; }
     .friends-search i { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--slate-3); }
@@ -355,7 +368,7 @@
 
     .hidden { display: none !important; }
     .scroll-panel { max-height: 320px; overflow-y: auto; padding-right: 4px; }
-    .sub-h { font-size: 0.88rem; font-weight: 700; color: var(--navy); margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between; }
+    .sub-h { font-size: 0.88rem; font-weight: 700; color: var(--navy); margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
     .count-pill { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--gold-l); color: var(--gold); }
     .count-pill.red { background: #fee2e2; color: var(--red); }
 
@@ -386,6 +399,7 @@
 
     <button class="nav-link active" onclick="showPage('dashboard')"><i class="fa-solid fa-chart-pie"></i><span>สถานะกำลังพล</span></button>
     <button class="nav-link" onclick="showPage('rollcall')"><i class="fa-solid fa-list-check"></i><span>จำหน่ายยอด</span></button>
+    <button class="nav-link" onclick="showPage('visit')"><i class="fa-solid fa-people-arrows"></i><span>เยี่ยมญาติ</span></button>
     <button class="nav-link" onclick="showPage('status')"><i class="fa-solid fa-location-dot"></i><span>สถานะ นนอ.</span></button>
     <button class="nav-link" onclick="showPage('friends')"><i class="fa-solid fa-users"></i><span>เพื่อนร่วมรุ่น</span></button>
 
@@ -442,10 +456,9 @@
       </div>
 
       <div class="stats-row">
-        <div class="stat-card"><div class="stat-icon gold"><i class="fa-solid fa-users"></i></div><div><small>กำลังพลทั้งหมด</small><strong>42</strong></div></div>
-        <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><div><small>มาแถวปกติ</small><strong>39</strong></div></div>
-        <div class="stat-card"><div class="stat-icon red"><i class="fa-solid fa-user-minus"></i></div><div><small>ขาด / ลา</small><strong>3</strong></div></div>
-        <div class="stat-card"><div class="stat-icon navy"><i class="fa-solid fa-clock"></i></div><div><small>แถวล่าสุด</small><strong>0530</strong></div></div>
+        <div class="stat-card"><div class="stat-icon gold"><i class="fa-solid fa-users"></i></div><div><small>กำลังพลทั้งหมด</small><strong id="dash-stat-total">—</strong></div></div>
+        <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><div><small>มาแถวปกติ</small><strong id="dash-stat-present">—</strong></div></div>
+        <div class="stat-card"><div class="stat-icon red"><i class="fa-solid fa-user-minus"></i></div><div><small>ขาด / ลา</small><strong id="dash-stat-absent">—</strong></div></div>
       </div>
 
       <!-- ADMIN PANEL (hidden by default) -->
@@ -476,7 +489,7 @@
           </button>
           <button class="quick-card" onclick="showPage('rollcall')">
             <div class="qc-icon blue"><i class="fa-solid fa-list-check"></i></div>
-            <div><h3>จำหน่ายยอด</h3><p>รับทราบแถว 0530, 1800, 2000, 2100 และแถวปล่อยพักบ้าน</p></div>
+            <div><h3>จำหน่ายยอด</h3><p>รับทราบยอดตามตารางแถวของวันนี้ (วันธรรมดา / วันหยุดสุดสัปดาห์) รวมถึงแถวปล่อยพักบ้าน</p></div>
           </button>
           <button class="quick-card" onclick="showPage('profile')">
             <div class="qc-icon purple"><i class="fa-solid fa-user-gear"></i></div>
@@ -548,34 +561,68 @@
     <!-- PAGE: ROLLCALL -->
     <div id="page-rollcall" class="page">
       <div class="section-heading">ระบบจำหน่ายยอด</div>
+
+      <!-- ขอบเขตการมองเห็นข้อมูล -->
+      <div class="card" style="margin-bottom:1.25rem;display:flex;flex-wrap:wrap;gap:0.85rem;justify-content:space-between;align-items:center">
+        <div>
+          <div class="sub-h" style="margin-bottom:0.25rem">
+            <i class="fa-solid fa-shield-halved" style="color:var(--gold)"></i>
+            ขอบเขตการมองเห็นข้อมูลจำหน่ายยอด
+          </div>
+          <p id="rollcall-scope-text" class="scope-note" style="margin-bottom:0">กำลังตรวจสอบสิทธิ์...</p>
+        </div>
+        <div id="rollcall-scope-toggle" class="scope-toggle hidden">
+          <button id="rc-scope-own" onclick="setRollcallScope('own')">เฉพาะกองพันตนเอง</button>
+          <button id="rc-scope-all" onclick="setRollcallScope('all')">ทุกกองพัน</button>
+        </div>
+      </div>
+
       <div class="rollcall-layout">
         <div class="card">
           <div class="sub-h">เลือกแถวที่ต้องการรายงาน</div>
-          <div class="schedule-grid">
-            <div class="time-card active" data-row="0530"><strong>0530</strong><small>จ–ศ เช้า</small></div>
-            <div class="time-card" data-row="1800"><strong>1800</strong><small>แถวเย็น</small></div>
-            <div class="time-card" data-row="2000"><strong>2000</strong><small>ศ–อา กลางคืน</small></div>
-            <div class="time-card" data-row="2100"><strong>2100</strong><small>แถวกองพัน</small></div>
-            <div class="time-card" data-row="พักบ้าน" style="grid-column:span 2"><strong>พักบ้าน</strong><small>แถวปล่อยพักบ้าน</small></div>
+          <div class="schedule-grid" id="scheduleGrid"><!-- time-cards render จาก /api/rollcall-schedule ตามวันนี้ --></div>
+          <!-- แถวปล่อยกลับบ้าน: ตัวเลือกเพิ่มเติมแบบมีเงื่อนไข (แสดงเฉพาะเมื่อเลือก "พักบ้าน") -->
+          <div id="homeLeaveBlock" class="hidden">
+            <label>สถานะการปล่อย *</label>
+            <div class="choice-grid" id="leaveStatusGrid">
+              <button type="button" class="leave-choice-btn" data-leave-status="กลับบ้าน">🏡 กลับบ้าน</button>
+              <button type="button" class="leave-choice-btn" data-leave-status="อยู่เวร">🎖️ อยู่เวร</button>
+              <button type="button" class="leave-choice-btn" data-leave-status="กัก">🚫 กัก</button>
+              <button type="button" class="leave-choice-btn" data-leave-status="อยู่โรง">🏫 อยู่โรง</button>
+            </div>
+
+            <div id="transportBlock" class="hidden">
+              <label>พาหนะที่ใช้เดินทางกลับบ้าน *</label>
+              <div class="choice-grid" id="transportGrid">
+                <button type="button" class="leave-choice-btn" data-transport="รถโรงเรียน">🚌 รถโรงเรียน</button>
+                <button type="button" class="leave-choice-btn" data-transport="รถส่วนตัว">🚗 รถส่วนตัว</button>
+              </div>
+            </div>
+
+            <div id="dropoffBlock" class="hidden">
+              <label>จุดลงรถโรงเรียน *</label>
+              <div class="choice-grid" id="dropoffGrid">
+                <button type="button" class="leave-choice-btn" data-dropoff="ดอนเมือง">✈️ ดอนเมือง</button>
+                <button type="button" class="leave-choice-btn" data-dropoff="ฟิวเจอร์">🛍️ ฟิวเจอร์พาร์ค รังสิต</button>
+              </div>
+            </div>
           </div>
+
           <label for="rollNote">หมายเหตุยอด</label>
           <textarea id="rollNote" placeholder="เช่น มีฝึก มีกิจกรรม..."></textarea>
           <button class="btn-primary" id="submitRoll">รับทราบแถว 0530</button>
         </div>
         <div class="card">
-          <div class="sub-h">ยอดกำลังพล มว.2 ร้อย.2 พัน.5</div>
+          <div class="sub-h">
+            <span>ยอดกำลังพล <span id="rollcall-unit-title">กองพันของท่าน</span></span>
+          </div>
           <div class="kpi-grid">
-            <div class="kpi"><small>ทั้งหมด</small><strong>42</strong></div>
-            <div class="kpi"><small>มาแถว</small><strong style="color:var(--green)">39</strong></div>
-            <div class="kpi"><small>ขาด/ลา</small><strong style="color:var(--red)">3</strong></div>
+            <div class="kpi"><small>ทั้งหมด</small><strong id="rc-kpi-total">0</strong></div>
+            <div class="kpi"><small>มาแถว</small><strong id="rc-kpi-present" style="color:var(--green)">0</strong></div>
+            <div class="kpi"><small>ขาด/ลา</small><strong id="rc-kpi-absent" style="color:var(--red)">0</strong></div>
           </div>
-          <p style="font-size:.72rem;color:var(--slate-3);margin-bottom:.85rem">การแก้ยอดเปิดให้เฉพาะนักเรียนบังคับบัญชาหรือชั้นปีที่ 5 เท่านั้น</p>
-          <div id="rollLog">
-            <div class="roll-log-row"><span><b>0530</b> แถวเช้า</span><span class="roll-badge sent">ส่งแล้ว</span></div>
-            <div class="roll-log-row"><span><b>1800</b> แถวเย็น</span><span class="roll-badge pending">รอดำเนินการ</span></div>
-            <div class="roll-log-row"><span><b>2000</b> ศ–อา กลางคืน</span><span class="roll-badge special">เฉพาะวัน</span></div>
-            <div class="roll-log-row"><span><b>2100</b> แถวกองพัน</span><span class="roll-badge pending">รอดำเนินการ</span></div>
-          </div>
+          <p style="font-size:.72rem;color:var(--slate-3);margin-bottom:.85rem">การแก้ยอดกำลังพลรายบุคคลเปิดให้เฉพาะนักเรียนบังคับบัญชาหรือชั้นปีที่ 5/แอดมินเท่านั้น (ที่หน้า "ยอดกำลังพล 5 ชั้นปี")</p>
+          <div id="rollLog"><p style="font-size:.78rem;color:var(--slate-3);text-align:center;padding:1.5rem 0">กำลังโหลดประวัติการจำหน่ายยอด...</p></div>
         </div>
       </div>
     </div>
@@ -591,17 +638,20 @@
           </div>
           <div style="min-width:180px">
             <select id="friendFilter">
-              <option value="">ทุกชั้นปี</option>
-              <option value="1">ชั้นปีที่ 1</option>
-              <option value="2">ชั้นปีที่ 2</option>
-              <option value="3">ชั้นปีที่ 3</option>
-              <option value="4">ชั้นปีที่ 4</option>
-              <option value="5">ชั้นปีที่ 5</option>
+              <option>ชั้นปีที่ 3 / ตท.65 / นนอ.72</option>
+              <option>ชั้นปีที่ 1 ตอน 2</option>
+              <option>ชั้นปีที่ 2</option>
+              <option>ชั้นปีที่ 4</option>
             </select>
           </div>
         </div>
         <div class="table-head"><span>ชื่อ</span><span>สังกัด</span><span>ชั้นปี / รุ่น</span><span>สาขา / ตอน</span></div>
-        <div id="friendList"></div>
+        <div id="friendList">
+          <div class="friend-row"><b>นนอ. พิชญุตม์ แหวนแก้ว</b><span>มว.2 ร้อย.2 พัน.5</span><span>ปี 3 · นนอ.72</span><span>คอมพิวเตอร์</span></div>
+          <div class="friend-row"><b>นนอ. ธนกฤต วัฒนาพงศ์</b><span>มว.1 ร้อย.2 พัน.5</span><span>ปี 3 · นนอ.72</span><span>คอมพิวเตอร์</span></div>
+          <div class="friend-row"><b>นนอ. ภัทรพล ศรีนวล</b><span>มว.3 ร้อย.1 พัน.5</span><span>ปี 3 · นนอ.72</span><span>อากาศยาน</span></div>
+          <div class="friend-row"><b>นนอ. กิตติพัฒน์ ใจตรง</b><span>มว.2 ร้อย.3 พัน.4</span><span>ปี 3 · นนอ.72</span><span>เครื่องกล</span></div>
+        </div>
       </div>
     </div>
 
@@ -659,7 +709,7 @@
     </div>
     <div id="page-train" class="page">
       <div class="section-heading">ยุทธการ</div>
-      <div class="card" style="text-align:center;padding:3rem;color:var(--slate-3)"><i class="fa-solid fa-person-military-pointing" style="font-size:2.5rem;margin-bottom:1rem;color:var(--slate-2)"></i><p>หน้านี้อยู่ระหว่างการพัฒนา</p></div>
+      <iframe src="train.html" style="width:100%; height:calc(100vh - 120px); border:none; border-radius:1.25rem;"></iframe>
     </div>
     <div id="page-supply" class="page">
       <div class="section-heading">ส่งกำลังบำรุง</div>
@@ -667,11 +717,15 @@
     </div>
     <div id="page-special" class="page">
       <div class="section-heading">กิจการพิเศษ</div>
-      <div class="card" style="text-align:center;padding:3rem;color:var(--slate-3)"><i class="fa-solid fa-camera" style="font-size:2.5rem;margin-bottom:1rem;color:var(--slate-2)"></i><p>หน้านี้อยู่ระหว่างการพัฒนา</p></div>
+      <iframe src="special.html" style="width:100%; height:calc(100vh - 120px); border:none; border-radius:1.25rem;"></iframe>
     </div>
     <div id="page-hospital" class="page">
       <div class="section-heading">โรงพยาบาล รร.นนก.</div>
-      <div class="card" style="text-align:center;padding:3rem;color:var(--slate-3)"><i class="fa-solid fa-house-medical" style="font-size:2.5rem;margin-bottom:1rem;color:var(--slate-2)"></i><p>หน้านี้อยู่ระหว่างการพัฒนา</p></div>
+      <iframe src="hospital.html" style="width:100%; height:calc(100vh - 120px); border:none; border-radius:1.25rem;"></iframe>
+    </div>
+    <div id="page-visit" class="page">
+      <div class="section-heading">การเยี่ยมญาติ</div>
+      <iframe src="visit.html" style="width:100%; height:calc(100vh - 120px); border:none; border-radius:1.25rem;"></iframe>
     </div>
 
   </div><!-- /.main -->
@@ -700,7 +754,17 @@
 /* ============================================================
    CONFIG
    ============================================================ */
-const API_BASE = '';
+const API_BASE = ''; // same-origin (nginx proxies /api/ → backend)
+
+// ── helper: อ่าน username ของผู้ใช้ที่ล็อกอินจาก localStorage (กัน null) ──
+// ใช้แนบ x-username กับ GET ที่ backend คุ้มด้วย requireUser แล้ว
+function authHeaders() {
+  try {
+    const u = JSON.parse(localStorage.getItem('mockUser'));
+    if (u && u.username) return { 'x-username': u.username };
+  } catch (e) {}
+  return {};
+}
 
 /* ============================================================
    UTILITY: Toast
@@ -727,6 +791,7 @@ const pageMap = {
   friends:   'รายชื่อเพื่อนร่วมรุ่น',
   profile:   'โปรไฟล์ของฉัน',
   notac:     'การข่าว',
+  visit:     'การเยี่ยมญาติ',
   train:     'ยุทธการ',
   supply:    'ส่งกำลังบำรุง',
   special:   'กิจการพิเศษ',
@@ -744,11 +809,8 @@ function showPage(id) {
   document.getElementById('topbar-sub').textContent = id === 'dashboard' ? 'ภาพรวมยอดกำลังพลและคำสั่งด่วน' : '';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  // โหลดรายชื่อเพื่อนร่วมรุ่นจาก DB จริงเมื่อเข้าหน้า friends
-  if (id === 'friends') {
-    const yearSel = document.getElementById('friendFilter');
-    loadFriends(yearSel ? yearSel.value : '');
-  }
+  // โหลดข้อมูลจำหน่ายยอดใหม่ทุกครั้งที่เข้าหน้านี้
+  if (id === 'rollcall') refreshRollcallPage();
 }
 
 /* ============================================================
@@ -809,6 +871,18 @@ function normalizeUser(u) {
 }
 
 /* ============================================================
+   BATTALION HELPER  ← ใช้ตรรกะเดียวกันทั้งระบบ (สอดคล้องกับ cadet-status.html)
+   กองร้อยที่ 1-2 => กองพันที่ 1, กองร้อยที่ 3-4 => กองพันที่ 2, อื่นๆ ใช้ชื่อกองร้อยเดิม
+   ============================================================ */
+function deriveBattalion(companyOrDept) {
+  const d = companyOrDept || '';
+  const num = parseInt((d.match(/\d+/) || [])[0]) || 0;
+  if (num >= 1 && num <= 2) return 'กองพันที่ 1';
+  if (num >= 3 && num <= 4) return 'กองพันที่ 2';
+  return d || 'ไม่ระบุกองพัน';
+}
+
+/* ============================================================
   APPLY USER PROFILE
    ============================================================ */
 function applyUserProfile(rawUser) {
@@ -818,8 +892,7 @@ function applyUserProfile(rawUser) {
   const yearStr  = u.year ? `ชั้นปีที่ ${u.year}` : '—';
 
   /* คำนวณกองพันจากชื่อกองร้อย */
-  const companyNum = parseInt((u.company.match(/\d+/) || [])[0]) || 0;
-  const battalion  = companyNum <= 2 ? 'กองพันที่ 1' : companyNum <= 4 ? 'กองพันที่ 2' : u.company;
+  const battalion = deriveBattalion(u.company);
 
   /* ── Topbar ── */
   document.getElementById('user-display-name').textContent = fullName;
@@ -844,9 +917,6 @@ function applyUserProfile(rawUser) {
   document.getElementById('status-battalion').textContent = u.company;
   document.getElementById('status-year').textContent      = u.year  || '—';
   document.getElementById('status-gen').textContent       = u.nnClass || u.generation || '—';
-
-  /* ── ประวัติการรายงานสถานะเข้า-ออกค่าย (ดึงจาก DB จริง) ── */
-  if (u.username) loadCampusHistory(u.username);
 
   /* ── Profile page ── */
   loadProfilePage(u, fullName, yearStr);
@@ -887,141 +957,345 @@ function loadProfilePage(u, fullName, yearStr) {
 }
 
 /* ============================================================
-   HELPERS: format วันที่ไทย (dd/M/YYYY HH:mm) + placeholder แถว
+   ROLLCALL PAGE (ระบบจำหน่ายยอด)
+   ============================================================
+   สิทธิ์การมองเห็น:
+   - นักเรียนปี 1-4: เห็นเฉพาะกองพันของตนเอง (สถิติ + รายละเอียดการจำหน่ายยอด)
+   - นักเรียนปี 5 หรือ admin: สลับดูได้ทั้ง "เฉพาะกองพันตนเอง" และ "ทุกกองพัน"
    ============================================================ */
-function formatThaiDateTime(value) {
-  const d = new Date(value);
-  if (isNaN(d.getTime())) return '';
-  const pad = n => String(n).padStart(2, '0');
-  // ปี พ.ศ. = ค.ศ. + 543
-  return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear() + 543} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+let rollcallScope = 'own';       // 'own' | 'all'
+let rollcallSelectedRow = '0530';
+let rollcallCanSeeAll = false;
+let rollcallCurrentUser = null;
+let rollcallAllCadets = [];
+
+// ── สถานะแถวปล่อยกลับบ้าน (เฉพาะเมื่อเลือกแถว "พักบ้าน") ──
+let rollcallLeaveStatus = null;   // 'กลับบ้าน' | 'อยู่เวร' | 'กัก' | 'อยู่โรง'
+let rollcallTransport = null;     // 'รถโรงเรียน' | 'รถส่วนตัว'
+let rollcallDropoff = null;       // 'ดอนเมือง' | 'ฟิวเจอร์'
+
+function resetHomeLeaveSelections() {
+  rollcallLeaveStatus = null;
+  rollcallTransport = null;
+  rollcallDropoff = null;
+  document.querySelectorAll('#leaveStatusGrid .leave-choice-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#transportGrid .leave-choice-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#dropoffGrid .leave-choice-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('transportBlock').classList.add('hidden');
+  document.getElementById('dropoffBlock').classList.add('hidden');
 }
 
-// แสดงข้อความ placeholder ในคอนเทนเนอร์ (สร้างด้วย DOM API, ไม่ใช้ innerHTML)
-function renderPlaceholder(container, text, color = 'var(--slate-3)') {
-  container.replaceChildren();
-  const p = document.createElement('p');
-  p.style.cssText = `font-size:.78rem;color:${color};text-align:center;padding:1.5rem 0`;
-  p.textContent = text;
-  container.appendChild(p);
+function updateHomeLeaveVisibility() {
+  const isHomeLeaveRow = rollcallSelectedRow === 'พักบ้าน';
+  document.getElementById('homeLeaveBlock').classList.toggle('hidden', !isHomeLeaveRow);
+  if (!isHomeLeaveRow) resetHomeLeaveSelections();
 }
 
-/* ============================================================
-   F4: โหลดประวัติสถานะเข้า-ออกค่ายจาก DB จริง
-   ============================================================ */
-async function loadCampusHistory(username) {
-  if (!username) return;
-  const list = document.getElementById('historyList');
-  if (!list) return;
+// ── เรนเดอร์ตารางแถว (time-cards) จาก /api/rollcall-schedule ตามวันนี้ ──
+// ผูก click listener หลังเรนเดอร์ (เพราะการ์ดสร้างแบบ async หลัง DOMContentLoaded)
+async function renderRollcallSchedule() {
+  const grid = document.getElementById('scheduleGrid');
+  if (!grid) return;
 
+  let rows = null;
+  let usedFallback = false;
   try {
-    const resp = await fetch(`${API_BASE}/api/users/${encodeURIComponent(username)}/campus-status`, {
-      headers: { 'x-username': username },
-    });
-    let data;
-    try { data = await resp.json(); } catch { data = {}; }
-
-    if (!resp.ok || !data.success) {
-      throw new Error(data.message || 'โหลดประวัติไม่สำเร็จ');
-    }
-
-    const logs = data.logs || [];
-    if (logs.length === 0) {
-      renderPlaceholder(list, 'ยังไม่มีประวัติการรายงาน');
-      return;
-    }
-
-    list.replaceChildren();
-    logs.forEach(log => {
-      const isIn  = log.status === 'ภายในสถานศึกษา';
-      const row   = document.createElement('div');
-      row.className = 'history-row';
-
-      const span  = document.createElement('span');
-      const badge = document.createElement('b');
-      badge.className = isIn ? 'hbadge in' : 'hbadge out';
-      badge.textContent = isIn ? 'ภายใน' : 'ภายนอก';
-      span.appendChild(badge);
-      if (log.reason) span.appendChild(document.createTextNode(' ' + log.reason));
-
-      const time = document.createElement('time');
-      time.textContent = formatThaiDateTime(log.recorded_at);
-
-      row.append(span, time);
-      list.appendChild(row);
-    });
+    const resp = await fetch(`${API_BASE}/api/rollcall-schedule`, { headers: authHeaders() });
+    const data = await resp.json();
+    if (data && data.success && Array.isArray(data.rows)) rows = data.rows;
   } catch (err) {
-    console.error(err);
-    renderPlaceholder(list, 'โหลดประวัติไม่สำเร็จ', 'var(--red)');
+    console.error('[rollcall] load schedule failed', err);
+  }
+
+  // fallback: มิเรอร์ ROLLCALL_SCHEDULE ของ backend เป๊ะ ๆ แล้วเลือกตามวันจริง
+  // (เสาร์=6/อาทิตย์=0 → weekend, ที่เหลือ → weekday) เพื่อไม่ให้ขึ้นตารางวันธรรมดาผิดในวันหยุด
+  if (!rows || rows.length === 0) {
+    usedFallback = true;
+    const FALLBACK_SCHEDULE = {
+      weekday: [
+        { row: '0530', label: 'จ–ศ เช้า' },
+        { row: '1800', label: 'แถวเย็น' },
+        { row: '2000', label: 'แถวกลางคืน' },
+        { row: '2100', label: 'แถวกองพัน' },
+        { row: 'พักบ้าน', label: 'แถวปล่อยพักบ้าน' },
+      ],
+      weekend: [
+        { row: '0800', label: 'ส–อา เช้า' },
+        { row: '1800', label: 'แถวเย็น' },
+        { row: '2000', label: 'แถวกลางคืน' },
+        { row: 'พักบ้าน', label: 'แถวปล่อยพักบ้าน' },
+      ],
+    };
+    const d = new Date().getDay();
+    rows = FALLBACK_SCHEDULE[(d === 0 || d === 6) ? 'weekend' : 'weekday'];
+  }
+
+  grid.replaceChildren();
+
+  // แจ้งเตือนแบบไม่บล็อก เมื่อใช้ตารางสำรอง (ต่อ backend ไม่ได้)
+  if (usedFallback) {
+    const notice = document.createElement('div');
+    notice.textContent = 'ใช้ตารางสำรอง — เชื่อมต่อเซิร์ฟเวอร์ไม่ได้';
+    notice.style.cssText = 'grid-column:1/-1;color:var(--slate-3,#8a94a6);font-size:12px;opacity:0.85;';
+    grid.appendChild(notice);
+  }
+  rows.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'time-card' + (idx === 0 ? ' active' : '');
+    card.dataset.row = item.row;
+    if (item.row === 'พักบ้าน') card.style.gridColumn = 'span 2';
+
+    const strong = document.createElement('strong');
+    strong.textContent = item.row;
+    const small = document.createElement('small');
+    small.textContent = item.label;
+    card.appendChild(strong);
+    card.appendChild(small);
+
+    card.addEventListener('click', () => {
+      grid.querySelectorAll('.time-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      rollcallSelectedRow = (card.dataset.row || '').trim();
+      console.debug('[rollcall] time-card click', { row: rollcallSelectedRow });
+      document.getElementById('submitRoll').textContent = `รับทราบแถว ${rollcallSelectedRow}`;
+      updateHomeLeaveVisibility();
+    });
+
+    grid.appendChild(card);
+  });
+
+  // ค่าเริ่มต้น = แถวแรกของตารางวันนี้
+  rollcallSelectedRow = (rows[0].row || '').trim();
+  const submitBtn = document.getElementById('submitRoll');
+  if (submitBtn) submitBtn.textContent = `รับทราบแถว ${rollcallSelectedRow}`;
+  updateHomeLeaveVisibility();
+}
+
+// ── สถิติกำลังพลบนแดชบอร์ด (real-time) จาก /api/users/search ──
+// นับเฉพาะผู้ใช้ที่อนุมัติแล้วและไม่ใช่ admin
+async function refreshDashboardStats() {
+  try {
+    const resp = await fetch(`${API_BASE}/api/users/search`, { headers: authHeaders() });
+    const data = await resp.json();
+    if (!data || !data.success || !Array.isArray(data.users)) return;
+
+    const cadets = data.users.filter(u => u.approved && u.role !== 'admin');
+    const total = cadets.length;
+    const present = cadets.filter(u => u.current_status === 'ปกติ').length;
+    const absent = total - present;
+
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('dash-stat-total', total);
+    set('dash-stat-present', present);
+    set('dash-stat-absent', absent);
+  } catch (err) {
+    console.error('[dashboard] stats refresh failed', err);
   }
 }
 
-/* ============================================================
-   F6: โหลดรายชื่อเพื่อนร่วมรุ่นจาก DB จริง
-   yearFilter = '' → ทุกชั้นปี, หรือเลขชั้นปี '1'..'5'
-   ============================================================ */
-async function loadFriends(yearFilter = '') {
-  const list = document.getElementById('friendList');
-  if (!list) return;
+function setRollcallScope(scope) {
+  if (!rollcallCanSeeAll && scope === 'all') return; // กันสิทธิ์
+  rollcallScope = scope;
+  const ownBtn = document.getElementById('rc-scope-own');
+  const allBtn = document.getElementById('rc-scope-all');
+  ownBtn.classList.toggle('active', scope === 'own');
+  allBtn.classList.toggle('active', scope === 'all');
+  renderRollcallStatsAndLog();
+}
 
-  renderPlaceholder(list, 'กำลังโหลด...');
+async function refreshRollcallPage() {
+  const raw = localStorage.getItem('mockUser');
+  if (!raw) return;
+  rollcallCurrentUser = normalizeUser(JSON.parse(raw));
+  rollcallCurrentUser.battalion = deriveBattalion(rollcallCurrentUser.company);
 
+  const yearNum = parseInt(rollcallCurrentUser.year) || 0;
+  rollcallCanSeeAll = (yearNum === 5) || (rollcallCurrentUser.role === 'admin');
+
+  const scopeText = document.getElementById('rollcall-scope-text');
+  const scopeToggle = document.getElementById('rollcall-scope-toggle');
+
+  if (rollcallCanSeeAll) {
+    scopeText.innerHTML = `🛡️ สิทธิ์ชั้นปีที่ 5 หรือผู้ดูแลระบบ: ท่านสามารถสลับดูข้อมูลจำหน่ายยอด <b>ทุกกองพัน</b> ได้`;
+    scopeToggle.classList.remove('hidden');
+    rollcallScope = 'all';
+    setRollcallScope('all');
+  } else {
+    scopeText.innerHTML = `🔒 ท่านมีสิทธิ์ดูข้อมูลจำหน่ายยอดเฉพาะ <b>"${rollcallCurrentUser.battalion}"</b> ของท่านเท่านั้น`;
+    scopeToggle.classList.add('hidden');
+    rollcallScope = 'own';
+  }
+
+  await loadRollcallCadets();
+  await loadRollcallLog();
+  renderRollcallStatsAndLog();
+}
+
+async function loadRollcallCadets() {
   try {
-    const resp = await fetch(`${API_BASE}/api/users/search`);
-    let data;
-    try { data = await resp.json(); } catch { data = {}; }
+    const resp = await fetch(`${API_BASE}/api/users/search`, { headers: authHeaders() });
+    const data = await resp.json();
+    rollcallAllCadets = data.success
+      ? data.users.filter(u => u.approved).map(u => ({
+          username: u.username,
+          battalion: deriveBattalion(u.department),
+          status: u.current_status || 'ปกติ',
+        }))
+      : [];
+  } catch (e) {
+    console.error('โหลดยอดกำลังพลไม่สำเร็จ', e);
+    rollcallAllCadets = [];
+  }
+}
 
-    if (!resp.ok || !data.success) {
-      throw new Error(data.message || 'โหลดรายชื่อไม่สำเร็จ');
+let rollcallLogCache = [];
+async function loadRollcallLog() {
+  const listEl = document.getElementById('rollLog');
+  try {
+    const battalionParam = rollcallScope === 'own' ? `&battalion=${encodeURIComponent(rollcallCurrentUser.battalion)}` : '';
+    const resp = await fetch(`${API_BASE}/api/rollcalls?scope=${rollcallScope}${battalionParam}`, {
+      headers: { 'x-username': rollcallCurrentUser.username }
+    });
+    const data = await resp.json();
+    rollcallLogCache = data.success ? data.rollcalls : [];
+  } catch (e) {
+    console.error('โหลดประวัติจำหน่ายยอดไม่สำเร็จ', e);
+    rollcallLogCache = [];
+  }
+}
+
+function renderRollcallStatsAndLog() {
+  if (!rollcallCurrentUser) return;
+
+  const unitTitleEl = document.getElementById('rollcall-unit-title');
+  let targetCadets;
+  if (rollcallScope === 'own') {
+    targetCadets = rollcallAllCadets.filter(c => c.battalion === rollcallCurrentUser.battalion);
+    unitTitleEl.textContent = rollcallCurrentUser.battalion;
+  } else {
+    targetCadets = rollcallAllCadets;
+    unitTitleEl.textContent = 'ทุกกองพันรวมกัน';
+  }
+
+  const total = targetCadets.length;
+  const present = targetCadets.filter(c => c.status === 'ปกติ').length;
+  const absent = total - present;
+
+  document.getElementById('rc-kpi-total').textContent = total;
+  document.getElementById('rc-kpi-present').textContent = present;
+  document.getElementById('rc-kpi-absent').textContent = absent;
+
+  // แถบ log
+  const logEl = document.getElementById('rollLog');
+  logEl.innerHTML = '';
+
+  const entries = rollcallScope === 'own'
+    ? rollcallLogCache.filter(r => r.battalion === rollcallCurrentUser.battalion)
+    : rollcallLogCache;
+
+  if (!entries.length) {
+    logEl.innerHTML = `<p style="font-size:.78rem;color:var(--slate-3);text-align:center;padding:1.5rem 0">ยังไม่มีการจำหน่ายยอด</p>`;
+    return;
+  }
+
+  entries.forEach(r => {
+    const row = document.createElement('div');
+    row.className = 'roll-log-row';
+    const badgeClass = r.row_time === '2000' ? 'special' : 'sent';
+    const battalionTagHtml = rollcallScope === 'all' ? `<span class="battalion-tag">${r.battalion}</span>` : '';
+
+    // รายละเอียดเพิ่มเติมสำหรับแถวปล่อยกลับบ้าน
+    let leaveDetailHtml = '';
+    if (r.row_time === 'พักบ้าน' && r.leave_status) {
+      const tags = [`<span class="leave-detail-tag">${escapeHtml(r.leave_status)}</span>`];
+      if (r.transport) tags.push(`<span class="leave-detail-tag">${escapeHtml(r.transport)}</span>`);
+      if (r.dropoff_location) tags.push(`<span class="leave-detail-tag">ลง${escapeHtml(r.dropoff_location)}</span>`);
+      leaveDetailHtml = `<div style="margin-top:2px">${tags.join('')}</div>`;
     }
 
-    let users = data.users || [];
-    if (yearFilter) {
-      users = users.filter(u => String(u.year) === String(yearFilter));
-    }
+    row.innerHTML = `
+      <div class="roll-log-main">
+        <div class="rl-title"><b>${r.row_time}</b> ${battalionTagHtml}</div>
+        ${leaveDetailHtml}
+        ${r.note ? `<span class="rl-note">${escapeHtml(r.note)}</span>` : ''}
+        <span class="rl-meta">โดย ${escapeHtml(r.submitted_by_name || r.submitted_by)} · ${formatThaiDateTime(r.submitted_at)}</span>
+      </div>
+      <span class="roll-badge ${badgeClass}">รับทราบแล้ว</span>
+    `;
+    logEl.appendChild(row);
+  });
+}
 
-    if (users.length === 0) {
-      renderPlaceholder(list, 'ไม่พบรายชื่อ');
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+function formatThaiDateTime(iso) {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    return d.toLocaleString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  } catch { return iso; }
+}
+
+async function submitRollcallEntry() {
+  if (!rollcallCurrentUser) return;
+  const note = document.getElementById('rollNote').value.trim();
+
+  // ── ตรวจสอบข้อมูลบังคับสำหรับแถวปล่อยกลับบ้าน ──
+  if (rollcallSelectedRow === 'พักบ้าน') {
+    if (!rollcallLeaveStatus) {
+      showToast('กรุณาเลือกสถานะการปล่อย', 'fa-circle-exclamation', 'var(--red)');
       return;
     }
-
-    list.replaceChildren();
-    users.forEach(u => {
-      const name    = `${u.rank_title || 'นนอ.'} ${u.first_name || ''} ${u.last_name || ''}`.trim();
-      const dept    = u.department || '—';
-      const yearTxt = u.year ? `ปี ${u.year}` : '—';
-      const nnClass = u.nn_class || (u.class_generation ? `นนอ.${u.class_generation}` : '');
-      const yearGen = nnClass ? `${yearTxt} · ${nnClass}` : yearTxt;
-      const squad   = u.squadron_class || '—';
-
-      const row = document.createElement('div');
-      row.className = 'friend-row';
-
-      const b = document.createElement('b');
-      b.textContent = name;
-
-      const sDept = document.createElement('span');
-      sDept.textContent = dept;
-      const sYear = document.createElement('span');
-      sYear.textContent = yearGen;
-      const sSquad = document.createElement('span');
-      sSquad.textContent = squad;
-
-      row.append(b, sDept, sYear, sSquad);
-      list.appendChild(row);
-    });
-
-    // ใช้คำค้นปัจจุบัน (ถ้ามี) กรองแถวที่เพิ่ง render ใหม่
-    const searchEl = document.getElementById('friendSearch');
-    const kw = searchEl ? searchEl.value.toLowerCase() : '';
-    if (kw) {
-      list.querySelectorAll('.friend-row').forEach(row => {
-        row.style.display = row.textContent.toLowerCase().includes(kw) ? '' : 'none';
-      });
+    if (rollcallLeaveStatus === 'กลับบ้าน' && !rollcallTransport) {
+      showToast('กรุณาเลือกพาหนะที่ใช้เดินทางกลับบ้าน', 'fa-circle-exclamation', 'var(--red)');
+      return;
     }
+    if (rollcallTransport === 'รถโรงเรียน' && !rollcallDropoff) {
+      showToast('กรุณาเลือกจุดลงรถโรงเรียน', 'fa-circle-exclamation', 'var(--red)');
+      return;
+    }
+  }
+
+  const btn = document.getElementById('submitRoll');
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'กำลังส่ง...';
+
+  try {
+    const resp = await fetch(`${API_BASE}/api/rollcalls`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-username': rollcallCurrentUser.username,
+      },
+      body: JSON.stringify({
+        row_time: rollcallSelectedRow,
+        note: note,
+        battalion: rollcallCurrentUser.battalion,
+        leave_status: rollcallSelectedRow === 'พักบ้าน' ? rollcallLeaveStatus : null,
+        transport: rollcallSelectedRow === 'พักบ้าน' && rollcallLeaveStatus === 'กลับบ้าน' ? rollcallTransport : null,
+        dropoff_location: rollcallSelectedRow === 'พักบ้าน' && rollcallTransport === 'รถโรงเรียน' ? rollcallDropoff : null,
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data.success) {
+      throw new Error(data.message || 'ส่งจำหน่ายยอดไม่สำเร็จ');
+    }
+    document.getElementById('rollNote').value = '';
+    if (rollcallSelectedRow === 'พักบ้าน') resetHomeLeaveSelections();
+    showToast(`รับทราบแถว ${rollcallSelectedRow} เรียบร้อย!`, 'fa-circle-check', 'var(--green)');
+    await loadRollcallLog();
+    renderRollcallStatsAndLog();
   } catch (err) {
     console.error(err);
-    renderPlaceholder(list, 'โหลดรายชื่อไม่สำเร็จ', 'var(--red)');
+    showToast(err.message || 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ', 'fa-circle-exclamation', 'var(--red)');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = original;
   }
 }
 
@@ -1069,128 +1343,65 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  document.getElementById('saveStatus').addEventListener('click', async () => {
-    const raw3 = localStorage.getItem('mockUser');
-    if (!raw3) {
-      showToast('ไม่พบชื่อผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่', 'fa-circle-exclamation', 'var(--red)');
-      return;
-    }
-    const su = JSON.parse(raw3);
-    const username = su.username;
-    if (!username) {
-      showToast('ไม่พบชื่อผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่', 'fa-circle-exclamation', 'var(--red)');
-      return;
-    }
-
-    const activeChoice = document.querySelector('.choice-btn.active[data-status]');
-    const status = activeChoice ? activeChoice.dataset.status : '';
-    if (!status) {
-      showToast('กรุณาเลือกสถานะก่อนบันทึก', 'fa-circle-exclamation', 'var(--red)');
-      return;
-    }
-
-    const activeReason = document.querySelector('.reason-btn.active');
-    const reason = activeReason ? activeReason.textContent.trim() : '';
-    const note = document.getElementById('statusNote').value.trim();
-
-    const saveBtn = document.getElementById('saveStatus');
-    const originalText = saveBtn.textContent;
-    saveBtn.disabled = true;
-    saveBtn.textContent = 'กำลังบันทึก...';
-
-    try {
-      const resp = await fetch(`${API_BASE}/api/users/${encodeURIComponent(username)}/campus-status`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-username': username },
-        body: JSON.stringify({ status, reason, note }),
-      });
-
-      let data;
-      try { data = await resp.json(); } catch { data = {}; }
-
-      if (!resp.ok || !data.success) {
-        throw new Error(data.message || 'บันทึกสถานะไม่สำเร็จ');
-      }
-
-      showToast(data.message || 'บันทึกสถานะเรียบร้อย', 'fa-circle-check', 'var(--green)');
-      loadCampusHistory(username);
-    } catch (err) {
-      console.error(err);
-      showToast(err.message || 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ', 'fa-circle-exclamation', 'var(--red)');
-    } finally {
-      saveBtn.disabled = false;
-      saveBtn.textContent = originalText;
-    }
+  document.getElementById('saveStatus').addEventListener('click', () => {
+    showToast('บันทึกสถานะเรียบร้อยแล้ว', 'fa-circle-check', 'var(--green)');
   });
 
   /* ── Roll-call ── */
-  let selectedRow = '0530';
-  document.querySelectorAll('.time-card').forEach(card => {
-    card.addEventListener('click', () => {
-      document.querySelectorAll('.time-card').forEach(c => c.classList.remove('active'));
-      card.classList.add('active');
-      selectedRow = card.dataset.row;
-      document.getElementById('submitRoll').textContent = `รับทราบแถว ${selectedRow}`;
+  // เรนเดอร์ตารางแถวตามวันนี้ (ผูก click listener ภายในหลังเรนเดอร์)
+  renderRollcallSchedule();
+
+  document.getElementById('submitRoll').addEventListener('click', submitRollcallEntry);
+
+  /* ── สถิติกำลังพล real-time (รีเฟรชทุก 30 วินาที) ── */
+  refreshDashboardStats();
+  setInterval(refreshDashboardStats, 30000);
+
+  /* ── แถวปล่อยกลับบ้าน: ตัวเลือกสถานะ/พาหนะ/จุดลง (แบบมีเงื่อนไข) ── */
+  document.querySelectorAll('#leaveStatusGrid .leave-choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#leaveStatusGrid .leave-choice-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      rollcallLeaveStatus = (btn.dataset.leaveStatus || '').trim();
+
+      console.debug('[rollcall] leave-status click', { leaveStatus: rollcallLeaveStatus });
+
+      const isGoingHome = (rollcallLeaveStatus || '').includes('กลับบ้าน');
+      document.getElementById('transportBlock').classList.toggle('hidden', !isGoingHome);
+      if (!isGoingHome) {
+        rollcallTransport = null;
+        rollcallDropoff = null;
+        document.querySelectorAll('#transportGrid .leave-choice-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#dropoffGrid .leave-choice-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('dropoffBlock').classList.add('hidden');
+      }
     });
   });
 
-  document.getElementById('submitRoll').addEventListener('click', async () => {
-    const raw4 = localStorage.getItem('mockUser');
-    if (!raw4) {
-      showToast('ไม่พบชื่อผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่', 'fa-circle-exclamation', 'var(--red)');
-      return;
-    }
-    const ru = JSON.parse(raw4);
-    const username = ru.username;
-    if (!username) {
-      showToast('ไม่พบชื่อผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่', 'fa-circle-exclamation', 'var(--red)');
-      return;
-    }
+  document.querySelectorAll('#transportGrid .leave-choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#transportGrid .leave-choice-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      rollcallTransport = (btn.dataset.transport || '').trim();
 
-    const note = document.getElementById('rollNote').value.trim();
-    const submitBtn = document.getElementById('submitRoll');
-    const originalText = submitBtn.textContent;
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'กำลังบันทึก...';
+      console.debug('[rollcall] transport click', { transport: rollcallTransport });
 
-    try {
-      const resp = await fetch(`${API_BASE}/api/rollcall`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-username': username },
-        body: JSON.stringify({ username, roll_time: selectedRow, note }),
-      });
-
-      let data;
-      try { data = await resp.json(); } catch { data = {}; }
-
-      if (!resp.ok || !data.success) {
-        throw new Error(data.message || 'รับทราบแถวไม่สำเร็จ');
+      const isSchoolBus = (rollcallTransport || '').includes('รถโรงเรียน');
+      document.getElementById('dropoffBlock').classList.toggle('hidden', !isSchoolBus);
+      if (!isSchoolBus) {
+        rollcallDropoff = null;
+        document.querySelectorAll('#dropoffGrid .leave-choice-btn').forEach(b => b.classList.remove('active'));
       }
+    });
+  });
 
-      // สำเร็จ: prepend แถวใหม่ลง log (สร้างด้วย DOM API)
-      const row = document.createElement('div');
-      row.className = 'roll-log-row';
-
-      const left  = document.createElement('span');
-      const b     = document.createElement('b');
-      b.textContent = selectedRow;
-      left.append(b, document.createTextNode(' รับทราบแล้ว'));
-
-      const badge = document.createElement('span');
-      badge.className = 'roll-badge sent';
-      badge.textContent = 'รับทราบ';
-
-      row.append(left, badge);
-      document.getElementById('rollLog').prepend(row);
-
-      showToast(data.message || `รับทราบแถว ${selectedRow} เรียบร้อย!`, 'fa-circle-check', 'var(--green)');
-    } catch (err) {
-      console.error(err);
-      showToast(err.message || 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ', 'fa-circle-exclamation', 'var(--red)');
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = originalText;
-    }
+  document.querySelectorAll('#dropoffGrid .leave-choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#dropoffGrid .leave-choice-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      rollcallDropoff = (btn.dataset.dropoff || '').trim();
+      console.debug('[rollcall] dropoff click', { dropoff: rollcallDropoff });
+    });
   });
 
   /* ── Friends search ── */
@@ -1199,11 +1410,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('#friendList .friend-row').forEach(row => {
       row.style.display = row.textContent.toLowerCase().includes(kw) ? '' : 'none';
     });
-  });
-
-  /* ── Friends filter (ชั้นปี) → reload จาก DB ── */
-  document.getElementById('friendFilter').addEventListener('change', e => {
-    loadFriends(e.target.value);
   });
 
   /* ── Profile: toggle edit/view ── */
@@ -1247,9 +1453,6 @@ document.addEventListener('DOMContentLoaded', () => {
       year:             pfYear,
       squadron_class:   pfSection,
       class_generation: pfGeneration,
-      tt_class:         pfTtClass,
-      nn_class:         pfNnClass,
-      email:            pfEmail,
       chronic_disease:  pfChronic,
     };
 

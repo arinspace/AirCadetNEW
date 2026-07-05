@@ -35,8 +35,7 @@ services:
       DB_USER: acc_developer
       DB_PASSWORD: dev_password_1234
       DB_NAME: air_cadet_connect
-    ports:
-      - "5000:5000"
+    # ไม่ publish พอร์ต 5000 ออก host — nginx เข้าถึงผ่านเครือข่าย compose ที่ http://backend:5000 ได้อยู่แล้ว
     depends_on:
       db:
         condition: service_healthy

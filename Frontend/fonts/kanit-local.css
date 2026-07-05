@@ -1,0 +1,140 @@
+@font-face{
+  font-family:'Kanit';
+  font-weight:300;
+  font-display:swap;
+  src:url('kanit-300-thai.woff2') format('woff2');
+  unicode-range: U+0E00-U+0E7F,U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:300;
+  font-display:swap;
+  src:url('kanit-300-vietnamese.woff2') format('woff2');
+  unicode-range: U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:300;
+  font-display:swap;
+  src:url('kanit-300-latin-ext.woff2') format('woff2');
+  unicode-range: U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:300;
+  font-display:swap;
+  src:url('kanit-300-latin.woff2') format('woff2');
+  unicode-range: U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:400;
+  font-display:swap;
+  src:url('kanit-400-thai.woff2') format('woff2');
+  unicode-range: U+0E00-U+0E7F,U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:400;
+  font-display:swap;
+  src:url('kanit-400-vietnamese.woff2') format('woff2');
+  unicode-range: U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:400;
+  font-display:swap;
+  src:url('kanit-400-latin-ext.woff2') format('woff2');
+  unicode-range: U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:400;
+  font-display:swap;
+  src:url('kanit-400-latin.woff2') format('woff2');
+  unicode-range: U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:500;
+  font-display:swap;
+  src:url('kanit-500-thai.woff2') format('woff2');
+  unicode-range: U+0E00-U+0E7F,U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:500;
+  font-display:swap;
+  src:url('kanit-500-vietnamese.woff2') format('woff2');
+  unicode-range: U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:500;
+  font-display:swap;
+  src:url('kanit-500-latin-ext.woff2') format('woff2');
+  unicode-range: U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:500;
+  font-display:swap;
+  src:url('kanit-500-latin.woff2') format('woff2');
+  unicode-range: U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:600;
+  font-display:swap;
+  src:url('kanit-600-thai.woff2') format('woff2');
+  unicode-range: U+0E00-U+0E7F,U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:600;
+  font-display:swap;
+  src:url('kanit-600-vietnamese.woff2') format('woff2');
+  unicode-range: U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:600;
+  font-display:swap;
+  src:url('kanit-600-latin-ext.woff2') format('woff2');
+  unicode-range: U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:600;
+  font-display:swap;
+  src:url('kanit-600-latin.woff2') format('woff2');
+  unicode-range: U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:700;
+  font-display:swap;
+  src:url('kanit-700-thai.woff2') format('woff2');
+  unicode-range: U+0E00-U+0E7F,U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:700;
+  font-display:swap;
+  src:url('kanit-700-vietnamese.woff2') format('woff2');
+  unicode-range: U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:700;
+  font-display:swap;
+  src:url('kanit-700-latin-ext.woff2') format('woff2');
+  unicode-range: U+0020-U+007E;
+}
+@font-face{
+  font-family:'Kanit';
+  font-weight:700;
+  font-display:swap;
+  src:url('kanit-700-latin.woff2') format('woff2');
+  unicode-range: U+0020-U+007E;
+}

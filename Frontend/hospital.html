@@ -1,11 +1,434 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>โรงพยาบาล รร.นนก.</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>โรงพยาบาล รร.นนก.</title>
+<link rel="stylesheet" href="fonts/kanit-local.css">
+<style>
+  :root{
+    --navy:#0f172a; --gold:#d97706; --card-bg:#1e293b;
+    --border:rgba(255,255,255,0.08); --slate-2:#94a3b8; --slate-3:#64748b;
+    --text:#e2e8f0; --green:#22c55e; --amber:#f59e0b; --red:#ef4444;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0f172a;color:var(--text);font-family:'Kanit','Noto Sans Thai','Thonburi',sans-serif;padding:20px;font-size:14px;}
+  h2{font-size:1.05rem;font-weight:600;margin-bottom:14px;color:#fff;display:flex;align-items:center;gap:8px;}
+  h2::before{content:'';width:4px;height:20px;background:var(--gold);border-radius:2px;}
+  section{margin-bottom:28px;}
+  .card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:18px;}
+  .viewing-banner{background:rgba(217,119,6,0.12);border:1px solid var(--gold);color:var(--gold);border-radius:10px;padding:10px 14px;margin-bottom:20px;font-size:.85rem;}
+  .form-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;}
+  label.fld{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--slate-2);}
+  input,textarea{background:#0f172a;border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-family:'Kanit',sans-serif;font-size:.85rem;}
+  input:focus,textarea:focus{outline:none;border-color:var(--gold);}
+  .btn{background:var(--gold);color:#1a1205;border:none;border-radius:8px;padding:9px 18px;font-weight:600;cursor:pointer;font-family:'Kanit',sans-serif;font-size:.85rem;}
+  .btn:hover{filter:brightness(1.08);}
+  .btn-ghost{background:transparent;color:var(--slate-2);border:1px solid var(--border);}
+  .btn-sm{padding:5px 12px;font-size:.78rem;border-radius:6px;border:none;cursor:pointer;font-family:'Kanit',sans-serif;font-weight:500;}
+  .btn-edit{background:rgba(217,119,6,0.15);color:var(--gold);border:1px solid var(--gold);}
+  .btn-del{background:transparent;color:var(--slate-2);border:1px solid var(--border);}
+  .msg{font-size:.8rem;margin-top:8px;}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;}
+  th,td{border-bottom:1px solid var(--border);padding:10px 12px;text-align:left;}
+  th{color:var(--slate-2);font-weight:500;font-size:.8rem;}
+  td{color:var(--text);}
+  .empty{color:var(--slate-3);font-style:italic;padding:20px;text-align:center;}
+  .actions{display:flex;gap:6px;flex-wrap:wrap;}
+  .kv{display:grid;grid-template-columns:180px 1fr;gap:10px 16px;align-items:start;}
+  .kv .k{color:var(--slate-2);font-size:.82rem;}
+  .kv .v{color:var(--text);white-space:pre-wrap;}
+  .card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;}
+</style>
 </head>
 <body>
-    
+
+<div id="viewing-banner"></div>
+
+<section>
+  <h2>ข้อมูลสุขภาพพื้นฐาน</h2>
+  <div class="card" id="health-card"></div>
+</section>
+
+<section>
+  <h2>ประวัติขนาดร่างกาย</h2>
+  <div class="card" id="physical-form-card"></div>
+  <div class="card" id="physical-list-card" style="overflow-x:auto;margin-top:14px;"></div>
+</section>
+
+<section>
+  <h2>ผลทดสอบสมรรถภาพร่างกาย</h2>
+  <div class="card" id="fitness-form-card"></div>
+  <div class="card" id="fitness-list-card" style="overflow-x:auto;margin-top:14px;"></div>
+</section>
+
+<script>
+const API = ''; // same-origin (nginx proxies /api/ → backend)
+
+let currentUser = null;
+try {
+  let raw;
+  try { raw = parent.localStorage.getItem('mockUser'); } catch (e) { raw = localStorage.getItem('mockUser'); }
+  currentUser = JSON.parse(raw);
+} catch (e) {}
+const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.role === 'commander');
+const actorName = currentUser ? currentUser.username : null;
+
+// admin สามารถดูข้อมูลของ นนอ. คนอื่นได้ผ่าน ?username=xxx — ถ้าไม่ระบุใช้ตัวเอง
+const params = new URLSearchParams(location.search);
+const paramUser = params.get('username');
+const targetUser = (paramUser && paramUser.trim()) ? paramUser.trim() : actorName;
+const viewingOther = targetUser && actorName && targetUser !== actorName;
+// สิทธิ์แก้ไข health = เจ้าของหรือแอดมิน; สิทธิ์เพิ่ม/ลบ stats & tests = แอดมินเท่านั้น
+const canEditHealth = !!currentUser && (!viewingOther || isAdmin);
+
+// ── XSS-safe DOM builder ──
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  if (props) for (const k in props) {
+    if (k === 'style') n.style.cssText = props[k];
+    else if (k === 'text') n.textContent = props[k];
+    else if (k === 'class') n.className = props[k];
+    else if (k.startsWith('on') && typeof props[k] === 'function') n[k] = props[k];
+    else n.setAttribute(k, props[k]);
+  }
+  for (const kid of kids) if (kid != null && kid !== false) n.append(kid);
+  return n;
+}
+
+function t(str) { return document.createTextNode(str); }
+
+function fmtDate(dt) {
+  if (!dt) return '-';
+  const d = new Date(dt);
+  if (isNaN(d)) return String(dt).replace('T', ' ').slice(0, 10);
+  return d.toLocaleDateString('th-TH', { dateStyle: 'medium' });
+}
+
+function fmtDateTime(dt) {
+  if (!dt) return '-';
+  const d = new Date(dt);
+  if (isNaN(d)) return String(dt).replace('T', ' ').slice(0, 16);
+  return d.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+// วินาที → mm:ss
+function fmtRun(sec) {
+  if (sec == null || sec === '') return '-';
+  const s = Number(sec);
+  if (!Number.isFinite(s) || s < 0) return '-';
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, '0')}`;
+}
+
+function val(v) { return (v == null || v === '') ? 'ไม่ระบุ' : String(v); }
+
+const authHeaders = { 'x-username': actorName };
+const jsonHeaders = { 'Content-Type': 'application/json', 'x-username': actorName };
+
+// ════════════ Section 1: ข้อมูลสุขภาพพื้นฐาน ════════════
+let health = null;
+
+const HEALTH_FIELDS = [
+  { key: 'chronic_disease',     label: 'โรคประจำตัว' },
+  { key: 'drug_food_allergies', label: 'แพ้ยา/อาหาร' },
+  { key: 'chronic_pain',        label: 'อาการปวดเรื้อรัง' },
+  { key: 'severe_injury',       label: 'การบาดเจ็บรุนแรง' },
+];
+
+async function loadHealth() {
+  health = null;
+  try {
+    const r = await fetch(`${API}/api/users/${encodeURIComponent(targetUser)}/health`, { headers: authHeaders });
+    const d = await r.json();
+    if (d.success) health = d.health;
+  } catch (e) {}
+  renderHealthView();
+}
+
+function renderHealthView() {
+  const card = document.getElementById('health-card');
+  card.replaceChildren();
+  if (!health) {
+    card.append(el('div', { class: 'empty', text: 'ไม่สามารถโหลดข้อมูลสุขภาพได้' }));
+    return;
+  }
+
+  const head = el('div', { class: 'card-head' },
+    el('span', { text: health.updated_at ? `อัปเดตล่าสุด: ${fmtDateTime(health.updated_at)}` : 'ยังไม่มีข้อมูล', style: 'color:var(--slate-3);font-size:.8rem;' }));
+  if (canEditHealth) {
+    head.append(el('button', { class: 'btn-sm btn-edit', text: 'แก้ไข', onclick: renderHealthForm }));
+  }
+
+  const kv = el('div', { class: 'kv' });
+  HEALTH_FIELDS.forEach(f => {
+    kv.append(el('div', { class: 'k', text: f.label }));
+    kv.append(el('div', { class: 'v', text: val(health[f.key]) }));
+  });
+
+  card.append(head, kv);
+}
+
+function renderHealthForm() {
+  const card = document.getElementById('health-card');
+  card.replaceChildren();
+
+  const inputs = {};
+  const grid = el('div', { style: 'display:flex;flex-direction:column;gap:12px;' });
+  HEALTH_FIELDS.forEach(f => {
+    const ta = el('textarea', { rows: '2', style: 'width:100%;resize:vertical;' });
+    ta.value = health[f.key] || '';
+    inputs[f.key] = ta;
+    grid.append(el('label', { class: 'fld' }, t(f.label), ta));
+  });
+
+  const msg = el('div', { class: 'msg' });
+  const save = el('button', { class: 'btn', text: 'บันทึก', onclick: async () => {
+    msg.style.color = 'var(--slate-2)'; msg.textContent = 'กำลังบันทึก...';
+    try {
+      const body = {};
+      HEALTH_FIELDS.forEach(f => { body[f.key] = inputs[f.key].value.trim() || null; });
+      const r = await fetch(`${API}/api/users/${encodeURIComponent(targetUser)}/health`, {
+        method: 'PUT', headers: jsonHeaders, body: JSON.stringify(body)
+      });
+      const d = await r.json();
+      if (d.success) { health = d.health; renderHealthView(); }
+      else { msg.style.color = 'var(--red)'; msg.textContent = d.message || 'บันทึกไม่สำเร็จ'; }
+    } catch (e) { msg.style.color = 'var(--red)'; msg.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'; }
+  }});
+  const cancel = el('button', { class: 'btn btn-ghost', text: 'ยกเลิก', onclick: renderHealthView });
+
+  card.append(grid, el('div', { class: 'actions', style: 'margin-top:14px;' }, save, cancel), msg);
+}
+
+// ════════════ Section 2: ประวัติขนาดร่างกาย ════════════
+let stats = [];
+
+async function loadStats() {
+  stats = [];
+  try {
+    const r = await fetch(`${API}/api/users/${encodeURIComponent(targetUser)}/physical-stats`, { headers: authHeaders });
+    const d = await r.json();
+    if (d.success) stats = d.stats;
+  } catch (e) {}
+  renderStatsList();
+}
+
+function renderStatsForm() {
+  const card = document.getElementById('physical-form-card');
+  card.replaceChildren();
+  if (!isAdmin) { card.style.display = 'none'; return; }
+  card.style.display = '';
+
+  const wInp = el('input', { type: 'number', step: '0.01', placeholder: 'น้ำหนัก', style: 'width:120px;' });
+  const hInp = el('input', { type: 'number', step: '0.01', placeholder: 'ส่วนสูง', style: 'width:120px;' });
+  const waistInp = el('input', { placeholder: 'รอบเอว', style: 'width:120px;' });
+  const bmiInp = el('input', { type: 'number', step: '0.01', placeholder: 'BMI', style: 'width:100px;' });
+  const msg = el('div', { class: 'msg' });
+
+  const submit = el('button', { class: 'btn', text: 'เพิ่มบันทึก', onclick: async () => {
+    if (!wInp.value && !hInp.value && !waistInp.value.trim() && !bmiInp.value) {
+      msg.style.color = 'var(--red)'; msg.textContent = 'กรุณากรอกข้อมูลอย่างน้อยหนึ่งช่อง'; return;
+    }
+    msg.style.color = 'var(--slate-2)'; msg.textContent = 'กำลังบันทึก...';
+    try {
+      const r = await fetch(`${API}/api/users/${encodeURIComponent(targetUser)}/physical-stats`, {
+        method: 'POST', headers: jsonHeaders,
+        body: JSON.stringify({
+          weight_kg: wInp.value || null, height_cm: hInp.value || null,
+          waist_inch_cm: waistInp.value.trim() || null, bmi: bmiInp.value || null
+        })
+      });
+      const d = await r.json();
+      if (d.success) {
+        wInp.value = ''; hInp.value = ''; waistInp.value = ''; bmiInp.value = '';
+        msg.style.color = 'var(--green)'; msg.textContent = 'บันทึกสำเร็จ';
+        await loadStats();
+      } else { msg.style.color = 'var(--red)'; msg.textContent = d.message || 'บันทึกไม่สำเร็จ'; }
+    } catch (e) { msg.style.color = 'var(--red)'; msg.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'; }
+  }});
+
+  card.append(
+    el('div', { class: 'form-row' },
+      el('label', { class: 'fld' }, t('น้ำหนัก (kg)'), wInp),
+      el('label', { class: 'fld' }, t('ส่วนสูง (cm)'), hInp),
+      el('label', { class: 'fld' }, t('รอบเอว'), waistInp),
+      el('label', { class: 'fld' }, t('BMI'), bmiInp),
+      submit),
+    msg);
+}
+
+async function delStat(id) {
+  if (!confirm('ลบรายการขนาดร่างกายนี้?')) return;
+  try {
+    const r = await fetch(`${API}/api/physical-stats/${id}`, { method: 'DELETE', headers: authHeaders });
+    const d = await r.json();
+    if (!d.success) { alert(d.message || 'ลบไม่สำเร็จ'); return; }
+    await loadStats();
+  } catch (e) { alert('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'); }
+}
+
+function renderStatsList() {
+  const card = document.getElementById('physical-list-card');
+  card.replaceChildren();
+  if (!stats.length) {
+    card.append(el('div', { class: 'empty', text: 'ยังไม่มีประวัติขนาดร่างกาย' }));
+    return;
+  }
+
+  const table = el('table');
+  const head = el('tr', {},
+    el('th', { text: 'วันที่' }),
+    el('th', { text: 'น้ำหนัก (kg)' }),
+    el('th', { text: 'ส่วนสูง (cm)' }),
+    el('th', { text: 'รอบเอว' }),
+    el('th', { text: 'BMI' }));
+  if (isAdmin) head.append(el('th', { text: 'จัดการ' }));
+  table.append(head);
+
+  stats.forEach(s => {
+    const tr = el('tr', {},
+      el('td', { text: fmtDate(s.recorded_at) }),
+      el('td', { text: val(s.weight_kg) }),
+      el('td', { text: val(s.height_cm) }),
+      el('td', { text: val(s.waist_inch_cm) }),
+      el('td', { text: val(s.bmi) }));
+    if (isAdmin) {
+      tr.append(el('td', {}, el('div', { class: 'actions' },
+        el('button', { class: 'btn-sm btn-del', text: 'ลบ', onclick: () => delStat(s.id) }))));
+    }
+    table.append(tr);
+  });
+  card.append(table);
+}
+
+// ════════════ Section 3: ผลทดสอบสมรรถภาพร่างกาย ════════════
+let tests = [];
+
+async function loadTests() {
+  tests = [];
+  try {
+    const r = await fetch(`${API}/api/users/${encodeURIComponent(targetUser)}/fitness-tests`, { headers: authHeaders });
+    const d = await r.json();
+    if (d.success) tests = d.tests;
+  } catch (e) {}
+  renderTestsList();
+}
+
+function renderTestsForm() {
+  const card = document.getElementById('fitness-form-card');
+  card.replaceChildren();
+  if (!isAdmin) { card.style.display = 'none'; return; }
+  card.style.display = '';
+
+  const dateInp = el('input', { type: 'date', style: 'width:150px;' });
+  const pushInp = el('input', { type: 'number', placeholder: 'ดันพื้น', style: 'width:110px;' });
+  const sitInp = el('input', { type: 'number', placeholder: 'ลุกนั่ง', style: 'width:110px;' });
+  const runInp = el('input', { type: 'number', placeholder: 'วินาที', style: 'width:110px;' });
+  const scoreInp = el('input', { type: 'number', step: '0.01', placeholder: 'คะแนน', style: 'width:110px;' });
+  const remarkInp = el('input', { placeholder: 'หมายเหตุ', style: 'min-width:160px;' });
+  const msg = el('div', { class: 'msg' });
+
+  const submit = el('button', { class: 'btn', text: 'เพิ่มผลทดสอบ', onclick: async () => {
+    if (!dateInp.value) { msg.style.color = 'var(--red)'; msg.textContent = 'กรุณาระบุวันที่ทดสอบ'; return; }
+    msg.style.color = 'var(--slate-2)'; msg.textContent = 'กำลังบันทึก...';
+    try {
+      const r = await fetch(`${API}/api/users/${encodeURIComponent(targetUser)}/fitness-tests`, {
+        method: 'POST', headers: jsonHeaders,
+        body: JSON.stringify({
+          test_date: dateInp.value,
+          push_ups: pushInp.value || null, sit_ups: sitInp.value || null,
+          run_800m_seconds: runInp.value || null, overall_score: scoreInp.value || null,
+          remarks: remarkInp.value.trim() || null
+        })
+      });
+      const d = await r.json();
+      if (d.success) {
+        dateInp.value = ''; pushInp.value = ''; sitInp.value = ''; runInp.value = ''; scoreInp.value = ''; remarkInp.value = '';
+        msg.style.color = 'var(--green)'; msg.textContent = 'บันทึกสำเร็จ';
+        await loadTests();
+      } else { msg.style.color = 'var(--red)'; msg.textContent = d.message || 'บันทึกไม่สำเร็จ'; }
+    } catch (e) { msg.style.color = 'var(--red)'; msg.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'; }
+  }});
+
+  card.append(
+    el('div', { class: 'form-row' },
+      el('label', { class: 'fld' }, t('วันที่ทดสอบ'), dateInp),
+      el('label', { class: 'fld' }, t('ดันพื้น (ครั้ง)'), pushInp),
+      el('label', { class: 'fld' }, t('ลุกนั่ง (ครั้ง)'), sitInp),
+      el('label', { class: 'fld' }, t('วิ่ง 800 ม. (วินาที)'), runInp),
+      el('label', { class: 'fld' }, t('คะแนน'), scoreInp),
+      el('label', { class: 'fld' }, t('หมายเหตุ'), remarkInp),
+      submit),
+    msg);
+}
+
+async function delTest(id) {
+  if (!confirm('ลบผลทดสอบสมรรถภาพนี้?')) return;
+  try {
+    const r = await fetch(`${API}/api/fitness-tests/${id}`, { method: 'DELETE', headers: authHeaders });
+    const d = await r.json();
+    if (!d.success) { alert(d.message || 'ลบไม่สำเร็จ'); return; }
+    await loadTests();
+  } catch (e) { alert('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'); }
+}
+
+function renderTestsList() {
+  const card = document.getElementById('fitness-list-card');
+  card.replaceChildren();
+  if (!tests.length) {
+    card.append(el('div', { class: 'empty', text: 'ยังไม่มีผลทดสอบสมรรถภาพ' }));
+    return;
+  }
+
+  const table = el('table');
+  const head = el('tr', {},
+    el('th', { text: 'วันที่' }),
+    el('th', { text: 'ดันพื้น (ครั้ง)' }),
+    el('th', { text: 'ลุกนั่ง (ครั้ง)' }),
+    el('th', { text: 'วิ่ง 800 ม.' }),
+    el('th', { text: 'คะแนน' }),
+    el('th', { text: 'หมายเหตุ' }));
+  if (isAdmin) head.append(el('th', { text: 'จัดการ' }));
+  table.append(head);
+
+  tests.forEach(x => {
+    const tr = el('tr', {},
+      el('td', { text: fmtDate(x.test_date) }),
+      el('td', { text: val(x.push_ups) }),
+      el('td', { text: val(x.sit_ups) }),
+      el('td', { text: fmtRun(x.run_800m_seconds) }),
+      el('td', { text: val(x.overall_score) }),
+      el('td', { text: val(x.remarks) }));
+    if (isAdmin) {
+      tr.append(el('td', {}, el('div', { class: 'actions' },
+        el('button', { class: 'btn-sm btn-del', text: 'ลบ', onclick: () => delTest(x.id) }))));
+    }
+    table.append(tr);
+  });
+  card.append(table);
+}
+
+// ════════════ init ════════════
+function init() {
+  const banner = document.getElementById('viewing-banner');
+  if (!currentUser) {
+    banner.replaceChildren(el('div', { class: 'viewing-banner', text: 'กรุณาเข้าสู่ระบบเพื่อดูข้อมูลสุขภาพ' }));
+    return;
+  }
+  if (viewingOther) {
+    banner.replaceChildren(el('div', { class: 'viewing-banner', text: `กำลังดูข้อมูลของ นนอ. ${targetUser}` }));
+  }
+
+  renderStatsForm();
+  renderTestsForm();
+  loadHealth();
+  loadStats();
+  loadTests();
+}
+
+init();
+</script>
 </body>
 </html>

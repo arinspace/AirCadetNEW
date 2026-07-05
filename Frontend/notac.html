@@ -713,5 +713,136 @@
       <span>ติดต่อฝ่ายอำนวยการ | อัปเดตข้อมูลประจำวัน</span>
     </div>
   </footer>
+
+  <script>
+  // ── ฝอ 2: ดึงข้อมูล NOTAC สดจาก backend + แผงแก้ไขสำหรับ admin ──
+  const NOTAC_API = ''; // same-origin (nginx proxies /api/ → backend)
+
+  (async function initDynamicNotac() {
+    const todayKey = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+
+    // อ่าน user จาก parent (iframe same-origin) ก่อน แล้ว fallback localStorage
+    let currentUser = null;
+    try {
+      let raw;
+      try { raw = parent.localStorage.getItem('mockUser'); } catch (e) { raw = localStorage.getItem('mockUser'); }
+      currentUser = JSON.parse(raw);
+    } catch (e) {}
+    const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.role === 'commander');
+
+    let notac = null;
+    try {
+      const r = await fetch(`${NOTAC_API}/api/notac/${todayKey}`, { headers: currentUser?.username ? { 'x-username': currentUser.username } : {} });
+      const d = await r.json();
+      if (d.success && d.notac) notac = d.notac;
+    } catch (e) {}
+
+    // helper: สร้าง element พร้อม props แบบปลอดภัย (ใช้ textContent — XSS-safe)
+    function el(tag, props, ...kids) {
+      const node = document.createElement(tag);
+      if (props) {
+        for (const k in props) {
+          if (k === 'style') node.style.cssText = props[k];
+          else if (k === 'text') node.textContent = props[k];
+          else node.setAttribute(k, props[k]);
+        }
+      }
+      for (const kid of kids) if (kid) node.append(kid);
+      return node;
+    }
+
+    // ── แผงแก้ไข NOTAC (admin เท่านั้น) ──
+    if (isAdmin) {
+      const editBtn = el('button', {
+        text: '✏ แก้ไข NOTAC',
+        style: 'position:fixed;bottom:24px;right:24px;z-index:999;background:#1d3557;color:#fff;border:2px solid #c58b2b;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:14px;font-family:Tahoma,sans-serif;'
+      });
+      document.body.append(editBtn);
+
+      const fieldStyle = 'width:100%;margin-top:4px;padding:8px;border:1px solid #d9e1ec;border-radius:6px;font-family:Tahoma,sans-serif;font-size:13px;';
+      const labelStyle = 'display:block;margin-bottom:10px;font-size:13px;color:#142033;';
+
+      const taWeather = el('textarea', { id: 'ne-weather', rows: '2', style: fieldStyle });
+      const taNotam   = el('textarea', { id: 'ne-notam', rows: '5', style: fieldStyle });
+      const taAlerts  = el('textarea', { id: 'ne-alerts', rows: '2', style: fieldStyle });
+      const msg       = el('div', { style: 'margin-top:10px;font-size:13px;color:#1f7a5a;' });
+
+      const saveBtn   = el('button', { text: 'บันทึก', style: 'background:#1d3557;color:#fff;border:none;padding:9px 20px;border-radius:6px;cursor:pointer;font-family:Tahoma,sans-serif;font-size:13px;' });
+      const cancelBtn = el('button', { text: 'ยกเลิก', style: 'background:#e5e7eb;color:#142033;border:none;padding:9px 20px;border-radius:6px;cursor:pointer;font-family:Tahoma,sans-serif;font-size:13px;' });
+
+      const card = el('div', { style: 'background:#fff;border-radius:12px;padding:28px;width:min(540px,90vw);max-height:90vh;overflow-y:auto;font-family:Tahoma,sans-serif;' },
+        el('h3', { text: `แก้ไข NOTAC ประจำวัน ${todayKey}`, style: 'margin:0 0 16px;color:#142033;font-size:1.1rem;' }),
+        el('label', { style: labelStyle }, document.createTextNode('สภาพอากาศ'), taWeather),
+        el('label', { style: labelStyle }, document.createTextNode('NOTAM/NOTAC (เนื้อหาหลัก)'), taNotam),
+        el('label', { style: labelStyle }, document.createTextNode('คำเตือน/แจ้งเตือน'), taAlerts),
+        el('div', { style: 'display:flex;gap:8px;margin-top:16px;' }, saveBtn, cancelBtn),
+        msg
+      );
+      const modal = el('div', { style: 'display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;' }, card);
+      document.body.append(modal);
+
+      editBtn.onclick = () => {
+        taWeather.value = notac?.weather_desc || '';
+        taNotam.value   = notac?.notam_text || '';
+        taAlerts.value  = notac?.alerts || '';
+        modal.style.display = 'flex';
+      };
+      cancelBtn.onclick = () => { modal.style.display = 'none'; };
+      saveBtn.onclick = async () => {
+        msg.style.color = '#1f7a5a';
+        msg.textContent = 'กำลังบันทึก...';
+        try {
+          const r = await fetch(`${NOTAC_API}/api/notac/${todayKey}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'x-username': currentUser.username },
+            body: JSON.stringify({
+              weather_desc: taWeather.value,
+              notam_text: taNotam.value,
+              alerts: taAlerts.value,
+            })
+          });
+          const d = await r.json();
+          if (d.success) {
+            notac = d.notac;
+            msg.style.color = '#1f7a5a';
+            msg.textContent = 'บันทึกสำเร็จ — รีเฟรชหน้าเพื่อดูการเปลี่ยนแปลง';
+          } else {
+            msg.style.color = '#b83f3f';
+            msg.textContent = d.message || 'เกิดข้อผิดพลาด';
+          }
+        } catch (e) {
+          msg.style.color = '#b83f3f';
+          msg.textContent = 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์';
+        }
+      };
+    }
+
+    // ── แสดง banner ข้อมูล NOTAC ล่าสุด ──
+    if (notac) {
+      const banner = el('div', { style: 'background:#eef2fa;border-left:4px solid #1d3557;padding:12px 16px;margin:12px 0;font-family:Tahoma,sans-serif;font-size:13px;color:#142033;' });
+      banner.append(el('strong', { text: `📡 ข้อมูล NOTAC ล่าสุด (${todayKey})`, style: 'color:#1d3557;' }));
+
+      if (notac.weather_desc) banner.append(el('div', { text: `☁ สภาพอากาศ: ${notac.weather_desc}`, style: 'margin-top:6px;' }));
+      if (notac.notam_text)   banner.append(el('div', { text: notac.notam_text, style: 'margin-top:6px;white-space:pre-wrap;' }));
+      if (notac.alerts) {
+        const a = el('div', { style: 'margin-top:6px;color:#b83f3f;' }, el('strong', { text: '⚠ คำเตือน: ' }));
+        a.append(document.createTextNode(notac.alerts));
+        banner.append(a);
+      }
+      if (notac.duty_note) {
+        const dn = el('div', { style: 'margin-top:6px;color:#1f7a5a;white-space:pre-wrap;' }, el('strong', { text: 'น.เวร: ' }));
+        dn.append(document.createTextNode(notac.duty_note));
+        banner.append(dn);
+      }
+
+      const topbar = document.querySelector('.topbar');
+      if (topbar && topbar.nextSibling) {
+        topbar.parentNode.insertBefore(banner, topbar.nextSibling);
+      } else {
+        document.body.insertBefore(banner, document.body.firstChild);
+      }
+    }
+  })();
+  </script>
 </body>
 </html>

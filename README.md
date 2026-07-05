@@ -93,7 +93,7 @@ Base URL: `http://localhost/api` (ผ่าน nginx) หรือ `http://local
 
 | Method | Route | Auth Required | คำอธิบาย |
 |---|---|---|---|
-| GET | `/api/users/search` | ไม่ต้อง | ค้นหา/ดูรายชื่อ นนอ. ทั้งหมด (query param `q` optional) |
+| GET | `/api/users/search` | ผู้ใช้ที่ล็อกอินแล้ว (ทุก role) | ค้นหา/ดูรายชื่อ นนอ. ทั้งหมด (query param `q` optional) — ต้องส่ง `x-username` |
 | PUT | `/api/users/:username/approve` | admin/commander | อนุมัติบัญชี |
 | PUT | `/api/users/:username/role` | admin/commander | เปลี่ยน role (`aircadet`/`admin`/`commander`) |
 | PUT | `/api/users/:username/status` | admin/commander | เปลี่ยนสถานะกำลังพล (`ปกติ`/`ลา`/`ป่วย`/`ขาด`) |
@@ -111,8 +111,11 @@ Base URL: `http://localhost/api` (ผ่าน nginx) หรือ `http://local
 
 | Method | Route | Auth Required | คำอธิบาย |
 |---|---|---|---|
+| GET | `/api/rollcall-schedule` | ผู้ใช้ที่ล็อกอินแล้ว (ทุก role) | ตารางจำหน่ายยอดของวันนี้ (weekday/weekend) — ต้องส่ง `x-username` |
 | POST | `/api/rollcall` | self/admin | รับทราบแถว (`roll_time`: `0530`/`1800`/`2000`/`2100`/`พักบ้าน`, ระบุ `username` ใน body) |
 | GET | `/api/rollcall/:username` | self/admin | ดูประวัติ 20 รายการล่าสุด |
+| POST | `/api/admin/reset-distribution` | admin/commander | ล้างข้อมูลจำหน่ายยอด (ยกเว้นแถว `พักบ้าน`) — trigger รีเซ็ตด้วยมือ |
+| POST | `/api/admin/reset-home-leave` | admin/commander | ล้างข้อมูลปล่อยพักบ้าน (แถว `พักบ้าน`) — trigger รีเซ็ตด้วยมือ |
 
 ### Physical Stats
 
@@ -274,7 +277,7 @@ node server.js
 
 - **Password plaintext** — รหัสผ่านยังเก็บเป็น plaintext ใน DB ยังไม่ได้ hash ด้วย bcrypt (planned)
 - **Auth via `x-username` header** — ไม่ใช่ JWT; ใครก็ตามที่ส่ง header เป็น username ที่มีสิทธิ์ ก็ผ่านได้ เหมาะสำหรับ intranet เท่านั้น
-- **`/api/users/search` เปิด** — ไม่ต้อง auth ออกแบบสำหรับ intranet ไม่เหมาะ expose สู่ internet
+- **GET แบบ read-only ต้องล็อกอิน** — `/api/users/search`, `/api/rollcall-schedule`, `/api/notac/:dateKey`, `/api/duty-roster`, `/api/duty-logs`, `/api/gallery` คุ้มด้วย `requireUser` (ต้องส่ง `x-username` ที่มีในระบบ) แล้ว ไม่เปิดสาธารณะอีกต่อไป — แต่ยังเป็น intranet-grade (ดู header caveat ด้านบน) ไม่เหมาะ expose สู่ internet
 - **ALTER TABLE** — คอลัมน์ `tt_class`/`nn_class`/`email` ต้องรันด้วยมือถ้า DB container เคย start ก่อน patch นี้และไม่ได้ล้าง volume
 - **3 หน้ายังว่าง** — `hospital.html`, `train.html`, `special.html` อยู่ระหว่างพัฒนา
 

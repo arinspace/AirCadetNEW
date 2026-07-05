@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AirCadetNEW — Change Report</title>
+  <style>
+    :root {
+      --bg: #0d1117; --surface: #161b22; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e;
+      --gold: #d4a017; --green: #3fb950; --yellow: #d29922;
+      --red: #f85149; --blue: #58a6ff; --purple: #bc8cff;
+      --orange: #f0883e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.7; padding: 40px 20px; }
+    .container { max-width: 960px; margin: 0 auto; }
+    h1 { font-size: 24px; color: var(--gold); border-bottom: 2px solid var(--gold); padding-bottom: 10px; margin-bottom: 6px; }
+    .meta { color: var(--muted); font-size: 12px; margin-bottom: 36px; }
+    h2 { font-size: 16px; color: var(--blue); margin: 32px 0 12px; padding-left: 10px; border-left: 3px solid var(--blue); }
+    h3 { font-size: 13px; color: var(--purple); margin: 16px 0 8px; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 13px; }
+    th { background: var(--surface); color: var(--muted); text-align: left; padding: 7px 12px; border: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+    td { padding: 7px 12px; border: 1px solid var(--border); vertical-align: top; }
+    tr:nth-child(even) td { background: #0f141a; }
+    code { background: #21262d; color: #79c0ff; padding: 1px 5px; border-radius: 4px; font-family: 'SF Mono','Fira Code',monospace; font-size: 12px; }
+    .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+    .new    { background: #1a3a24; color: var(--green); }
+    .fix    { background: #2a2010; color: var(--yellow); }
+    .added  { background: #1a2a3a; color: var(--blue); }
+    .created{ background: #2a1a3a; color: var(--purple); }
+    .deploy { background: #3a1a10; color: var(--orange); }
+    hr { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0 28px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+    .kpi small { color: var(--muted); font-size: 11px; display: block; margin-bottom: 4px; }
+    .kpi strong { font-size: 22px; }
+    .footer { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>AirCadetNEW — Change Report</h1>
+  <div class="meta">โปรเจกต์: /Users/iceink21/AirCadetNEW &nbsp;·&nbsp; วันที่: 2026-07-01 &nbsp;·&nbsp; Session: Claude Code (Sonnet 4.6)</div>
+
+  <!-- Summary KPIs -->
+  <div class="summary-grid">
+    <div class="kpi"><small>ไฟล์ที่แก้ไข</small><strong style="color:var(--yellow)">6</strong></div>
+    <div class="kpi"><small>ไฟล์ที่สร้างใหม่</small><strong style="color:var(--purple)">2</strong></div>
+    <div class="kpi"><small>API endpoints ใหม่</strong></small><strong style="color:var(--blue)">13</strong></div>
+    <div class="kpi"><small>ตาราง DB ใหม่</small><strong style="color:var(--green)">2</strong></div>
+    <div class="kpi"><small>Bugs ที่แก้</small><strong style="color:var(--orange)">7</strong></div>
+  </div>
+
+  <!-- Phase 1 -->
+  <h2>Phase 1 — Bug Fixes เบื้องต้น (3 จุด)</h2>
+  <table>
+    <tr><th>ไฟล์</th><th>สิ่งที่แก้</th><th>จาก</th><th>เป็น</th><th>ประเภท</th></tr>
+    <tr>
+      <td><code>nginx.conf</code></td>
+      <td>Fallback path ไม่มีไฟล์จริง</td>
+      <td><code>/index.html</code></td>
+      <td><code>/login.html</code></td>
+      <td><span class="badge fix">Fix</span></td>
+    </tr>
+    <tr>
+      <td><code>Frontend/dashboard.html</code></td>
+      <td><code>API_BASE</code> hardcode localhost</td>
+      <td><code>'http://localhost:5000'</code></td>
+      <td><code>''</code> (relative)</td>
+      <td><span class="badge fix">Fix</span></td>
+    </tr>
+    <tr>
+      <td><code>Backend/config/db.js</code></td>
+      <td>ชื่อ DB ไม่ตรง docker-compose</td>
+      <td><code>'db_aircadet'</code></td>
+      <td><code>'air_cadet_connect'</code></td>
+      <td><span class="badge fix">Fix</span></td>
+    </tr>
+  </table>
+
+  <!-- Phase 2 -->
+  <h2>Phase 2 — F4: สถานะเข้า-ออกค่าย</h2>
+  <h3>db/init.sql</h3>
+  <table>
+    <tr><th>รายการ</th><th>รายละเอียด</th><th>ประเภท</th></tr>
+    <tr><td>ตาราง <code>campus_status_log</code></td><td>เก็บประวัติเข้า-ออกค่าย (status, reason, note, recorded_at) + FK → users</td><td><span class="badge new">New Table</span></td></tr>
+  </table>
+  <h3>Backend/server.js</h3>
+  <table>
+    <tr><th>Endpoint</th><th>Auth</th><th>คำอธิบาย</th><th>ประเภท</th></tr>
+    <tr><td><code>POST /api/users/:username/campus-status</code></td><td>requireSelfOrAdmin</td><td>บันทึกสถานะเข้า-ออกค่าย, whitelist 2 ค่า</td><td><span class="badge added">Added</span></td></tr>
+    <tr><td><code>GET /api/users/:username/campus-status</code></td><td>requireSelfOrAdmin</td><td>ดูประวัติ 10 รายการล่าสุด</td><td><span class="badge added">Added</span></td></tr>
+  </table>
+  <h3>Frontend/dashboard.html</h3>
+  <table>
+    <tr><th>รายการ</th><th>รายละเอียด</th><th>ประเภท</th></tr>
+    <tr><td><code>saveStatus</code> click handler</td><td>เปลี่ยนจาก toast เฉย ๆ → POST ไป API จริง</td><td><span class="badge fix">Fix</span></td></tr>
+    <tr><td>function <code>loadCampusHistory(username)</code></td><td>ดึงประวัติจาก DB แล้ว render ลง <code>#historyList</code> พร้อม badge สี</td><td><span class="badge new">New</span></td></tr>
+    <tr><td>เรียก <code>loadCampusHistory</code> ใน <code>applyUserProfile</code></td><td>โหลดประวัติอัตโนมัติตอน login</td><td><span class="badge new">New</span></td></tr>
+  </table>
+
+  <!-- Phase 3 -->
+  <h2>Phase 3 — F5: จำหน่ายยอด (Roll-call)</h2>
+  <h3>db/init.sql</h3>
+  <table>
+    <tr><th>รายการ</th><th>รายละเอียด</th><th>ประเภท</th></tr>
+    <tr><td>ตาราง <code>rollcall_logs</code></td><td>เก็บประวัติจำหน่ายยอด (roll_time, note, acknowledged_at) + FK → users</td><td><span class="badge new">New Table</span></td></tr>
+  </table>
+  <h3>Backend/server.js</h3>
+  <table>
+    <tr><th>Endpoint</th><th>Auth</th><th>คำอธิบาย</th><th>ประเภท</th></tr>
+    <tr><td><code>POST /api/rollcall</code></td><td>requireSelfOrAdmin</td><td>บันทึกการรับทราบแถว, whitelist 5 ค่า (0530/1800/2000/2100/พักบ้าน)</td><td><span class="badge added">Added</span></td></tr>
+    <tr><td><code>GET /api/rollcall/:username</code></td><td>requireSelfOrAdmin</td><td>ดูประวัติ 20 รายการล่าสุด</td><td><span class="badge added">Added</span></td></tr>
+  </table>
+  <h3>Frontend/dashboard.html</h3>
+  <table>
+    <tr><th>รายการ</th><th>รายละเอียด</th><th>ประเภท</th></tr>
+    <tr><td><code>submitRoll</code> click handler</td><td>เปลี่ยนจาก DOM-only → POST ไป API จริง แล้วค่อย prepend row</td><td><span class="badge fix">Fix</span></td></tr>
+  </table>
+
+  <!-- Phase 4 -->
+  <h2>Phase 4 — F6: รายชื่อเพื่อนร่วมรุ่น (Friends List)</h2>
+  <table>
+    <tr><th>ไฟล์</th><th>รายการ</th><th>รายละเอียด</th><th>ประเภท</th></tr>
+    <tr><td><code>dashboard.html</code></td><td>ลบ hardcode 4 แถว</td><td><code>#friendList</code> ว่างเปล่า พร้อม render ด้วย JS</td><td><span class="badge fix">Fix</span></td></tr>
+    <tr><td><code>dashboard.html</code></td><td>function <code>loadFriends(yearFilter)</code></td><td>fetch จาก <code>/api/users/search</code> จริง, filter ตามชั้นปี, render DOM ปลอดภัย (ไม่ใช้ innerHTML)</td><td><span class="badge new">New</span></td></tr>
+    <tr><td><code>dashboard.html</code></td><td>เรียก <code>loadFriends()</code> ใน <code>showPage('friends')</code></td><td>โหลดข้อมูลอัตโนมัติทุกครั้งที่เปิดหน้า</td><td><span class="badge new">New</span></td></tr>
+    <tr><td><code>dashboard.html</code></td><td>friendFilter <code>&lt;select&gt;</code></td><td>เปลี่ยน options จาก hardcode → ทุกชั้นปี / ชั้นปีที่ 1–5</td><td><span class="badge fix">Fix</span></td></tr>
+  </table>
+
+  <!-- Phase 5 -->
+  <h2>Phase 5 — F7: tt_class, nn_class, email</h2>
+  <table>
+    <tr><th>ไฟล์</th><th>รายการ</th><th>รายละเอียด</th><th>ประเภท</th></tr>
+    <tr><td><code>db/init.sql</code></td><td>ALTER TABLE users</td><td>เพิ่ม <code>tt_class VARCHAR(50)</code>, <code>nn_class VARCHAR(50)</code>, <code>email VARCHAR(100)</code></td><td><span class="badge new">New Columns</span></td></tr>
+    <tr><td><code>server.js</code></td><td><code>/api/login</code> SELECT</td><td>เพิ่ม <code>u.tt_class, u.nn_class, u.email</code></td><td><span class="badge fix">Fix</span></td></tr>
+    <tr><td><code>server.js</code></td><td>Profile PUT <code>updatableFields</code></td><td>เพิ่ม 3 field ใน dynamic UPDATE</td><td><span class="badge fix">Fix</span></td></tr>
+    <tr><td><code>server.js</code></td><td>Profile PUT return SELECT</td><td>เพิ่ม 3 field ในข้อมูลที่ส่งกลับ</td><td><span class="badge fix">Fix</span></td></tr>
+    <tr><td><code>server.js</code></td><td><code>/api/users/search</code> SELECT</td><td>เพิ่ม <code>tt_class, nn_class</code></td><td><span class="badge fix">Fix</span></td></tr>
+    <tr><td><code>dashboard.html</code></td><td>saveProfile payload</td><td>เพิ่ม <code>tt_class, nn_class, email</code> ส่งไป backend</td><td><span class="badge fix">Fix</span></td></tr>
+  </table>
+
+  <!-- Phase 6 -->
+  <h2>Phase 6 — Missing APIs (physical_stats, fitness_tests, guardians)</h2>
+  <table>
+    <tr><th>Endpoint</th><th>Auth</th><th>คำอธิบาย</th><th>ประเภท</th></tr>
+    <tr><td><code>GET /api/users/:username/physical-stats</code></td><td>requireSelfOrAdmin</td><td>ดูข้อมูลร่างกายทั้งหมด</td><td><span class="badge added">Added</span></td></tr>
+    <tr><td><code>POST /api/users/:username/physical-stats</code></td><td>requireSelfOrAdmin</td><td>บันทึกข้อมูลร่างกาย (weight, height, waist, bmi)</td><td><span class="badge added">Added</span></td></tr>
+    <tr><td><code>DELETE /api/physical-stats/:id</code></td><td>requireAdmin</td><td>ลบรายการ</td><td><span class="badge added">Added</span></td></tr>
+    <tr><td><code>GET /api/users/:username/fitness-tests</code></td><td>requireSelfOrAdmin</td><td>ดูผลสมรรถภาพทั้งหมด</td><td><span class="badge added">Added</span></td></tr>
+    <tr><td><code>POST /api/users/:username/fitness-tests</code></td><td>requireSelfOrAdmin</td><td>บันทึกผลสมรรถภาพ (push_ups, sit_ups, run, score)</td><td><span class="badge added">Added</span></td></tr>
+    <tr><td><code>DELETE /api/fitness-tests/:id</code></td><td>requireAdmin</td><td>ลบรายการ</td><td><span class="badge added">Added</span></td></tr>
+    <tr><td><code>GET /api/users/:username/guardians</code></td><td>requireSelfOrAdmin</td><td>ดูข้อมูลผู้ปกครอง</td><td><span class="badge added">Added</span></td></tr>
+    <tr><td><code>POST /api/users/:username/guardians</code></td><td>requireSelfOrAdmin</td><td>เพิ่มผู้ปกครอง</td><td><span class="badge added">Added</span></td></tr>
+    <tr><td><code>DELETE /api/guardians/:id</code></td><td>requireSelfOrAdmin</td><td>ลบผู้ปกครอง (เจ้าของหรือ admin)</td><td><span class="badge added">Added</span></td></tr>
+  </table>
+
+  <!-- Phase 7 -->
+  <h2>Phase 7 — ไฟล์ใหม่</h2>
+  <table>
+    <tr><th>ไฟล์</th><th>คำอธิบาย</th><th>ประเภท</th></tr>
+    <tr><td><code>README.md</code></td><td>เอกสารโปรเจกต์ภาษาไทย 12 หัวข้อ (Tech Stack, Schema, API Reference ครบ 21 endpoints, Docker/Local deploy, บัญชีทดสอบ, Roadmap)</td><td><span class="badge created">Created</span></td></tr>
+    <tr><td><code>db/sample_data.sql</code></td><td>ข้อมูลทดสอบ 32 users แยก 5 กองพัน (นนอ. 30 คน + admin + commander) พร้อม health, physical, fitness, guardians, campus_log, rollcall_log</td><td><span class="badge created">Created</span></td></tr>
+    <tr><td><code>report.html</code></td><td>Codebase report ฉบับแรก (dark theme)</td><td><span class="badge created">Created</span></td></tr>
+    <tr><td><code>change_report.html</code></td><td>ไฟล์นี้</td><td><span class="badge created">Created</span></td></tr>
+  </table>
+
+  <!-- Phase 8 -->
+  <h2>Phase 8 — Deployment Fixes</h2>
+  <table>
+    <tr><th>ไฟล์</th><th>รายการ</th><th>รายละเอียด</th><th>ประเภท</th></tr>
+    <tr><td><code>docker-compose.yml</code></td><td>Port conflict</td><td>เปลี่ยน <code>80:80</code> → <code>8080:80</code> (port 80 ถูกใช้งานอยู่)</td><td><span class="badge deploy">Deploy Fix</span></td></tr>
+    <tr><td><code>Backend/config/db.js</code></td><td>Thai encoding</td><td>เพิ่ม <code>charset: 'utf8mb4'</code> + <code>pool.pool.on('connection')</code> → SET NAMES utf8mb4</td><td><span class="badge deploy">Deploy Fix</span></td></tr>
+    <tr><td><code>db/sample_data.sql</code></td><td>Import encoding</td><td>เพิ่ม <code>SET NAMES 'utf8mb4'</code> บรรทัดแรก</td><td><span class="badge deploy">Deploy Fix</span></td></tr>
+  </table>
+
+  <hr />
+
+  <!-- Full file summary -->
+  <h2>สรุปไฟล์ทั้งหมดที่เปลี่ยนแปลง</h2>
+  <table>
+    <tr><th>ไฟล์</th><th>สถานะ</th><th>จำนวนการเปลี่ยนแปลง</th></tr>
+    <tr><td><code>Backend/server.js</code></td><td><span class="badge fix">Modified</span></td><td>เพิ่ม 13 endpoints ใหม่, แก้ SELECT 3 จุด, เพิ่ม helper functions</td></tr>
+    <tr><td><code>Frontend/dashboard.html</code></td><td><span class="badge fix">Modified</span></td><td>แก้ API_BASE, saveStatus, submitRoll, loadFriends, loadCampusHistory, saveProfile payload</td></tr>
+    <tr><td><code>db/init.sql</code></td><td><span class="badge fix">Modified</span></td><td>เพิ่ม 2 ตาราง + 3 ALTER TABLE columns</td></tr>
+    <tr><td><code>Backend/config/db.js</code></td><td><span class="badge fix">Modified</span></td><td>charset + pool.pool.on + DB name fix</td></tr>
+    <tr><td><code>nginx.conf</code></td><td><span class="badge fix">Modified</span></td><td>fallback path</td></tr>
+    <tr><td><code>docker-compose.yml</code></td><td><span class="badge fix">Modified</span></td><td>port 80 → 8080</td></tr>
+    <tr><td><code>README.md</code></td><td><span class="badge created">Created</span></td><td>เอกสารใหม่ทั้งหมด</td></tr>
+    <tr><td><code>db/sample_data.sql</code></td><td><span class="badge created">Created</span></td><td>ข้อมูลทดสอบ 32 users</td></tr>
+  </table>
+
+  <div class="footer">
+    AirCadetNEW Change Report &nbsp;·&nbsp; 2026-07-01 &nbsp;·&nbsp; Claude Code (Sonnet 4.6) + Manager + Engineer + QC agents
+  </div>
+
+</div>
+</body>
+</html>

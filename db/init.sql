@@ -102,3 +102,85 @@ CREATE TABLE IF NOT EXISTS rollcall_logs (
 ALTER TABLE users ADD COLUMN IF NOT EXISTS tt_class VARCHAR(50) COMMENT 'รุ่น ตท. เช่น ตท.65';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS nn_class VARCHAR(50) COMMENT 'รุ่น นนอ. เช่น นนอ.72';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS email VARCHAR(100) COMMENT 'อีเมลส่วนตัว';
+
+-- ── roll_calls (ใช้โดย server.js อยู่แล้ว แต่ไม่มี DDL ใน init.sql) ──
+CREATE TABLE IF NOT EXISTS roll_calls (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  battalion VARCHAR(100) NOT NULL,
+  row_time VARCHAR(50) NOT NULL,
+  note TEXT,
+  submitted_by INT NOT NULL,
+  leave_status VARCHAR(50),
+  transport VARCHAR(50),
+  dropoff_location VARCHAR(100),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (submitted_by) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ── ฝอ 2: NOTAC รายวัน ──
+CREATE TABLE IF NOT EXISTS notac_daily (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  date_key VARCHAR(10) NOT NULL UNIQUE COMMENT 'YYYY-MM-DD',
+  weather_desc TEXT COMMENT 'สภาพอากาศ',
+  wind_kt INT COMMENT 'ความเร็วลม (นอต)',
+  visibility_m INT COMMENT 'ทัศนวิสัย (เมตร)',
+  notam_text TEXT COMMENT 'NOTAM/NOTAC เนื้อหา',
+  alerts TEXT COMMENT 'คำเตือน',
+  duty_note TEXT COMMENT 'น.เวร กรม นนอ info (จาก ฝอ 3)',
+  updated_by VARCHAR(50),
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ── ฝอ 3: เวรรักษาการณ์ / เวรยาม ──
+CREATE TABLE IF NOT EXISTS duty_roster (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  date_key VARCHAR(10) NOT NULL COMMENT 'YYYY-MM-DD',
+  kind VARCHAR(50) NOT NULL COMMENT 'GUARD / PATROL / CADET_OF_DAY / OFFICER_OF_DAY',
+  building VARCHAR(100),
+  slot VARCHAR(50) COMMENT 'ช่วงเวลา เช่น 0530-0700',
+  assignee_name VARCHAR(100) NOT NULL,
+  role_label VARCHAR(100),
+  phone VARCHAR(20),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX (date_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ── ฝอ 3: ผล น.เวร ──
+CREATE TABLE IF NOT EXISTS duty_logs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  date_key VARCHAR(10) NOT NULL,
+  kind VARCHAR(50) NOT NULL COMMENT 'CADET_OF_DAY / OFFICER_OF_DAY / PATROL',
+  assignee_name VARCHAR(100) NOT NULL,
+  report TEXT NOT NULL,
+  incidents TEXT,
+  submitted_by VARCHAR(50),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX (date_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ── ฝอ 1: การเยี่ยมญาติ ──
+CREATE TABLE IF NOT EXISTS family_visits (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  cadet_username VARCHAR(50) NOT NULL,
+  visitor_name VARCHAR(100) NOT NULL,
+  visitor_relation VARCHAR(50) NOT NULL,
+  scheduled_at DATETIME NOT NULL,
+  status VARCHAR(20) DEFAULT 'รออนุมัติ' COMMENT 'รออนุมัติ / อนุมัติ / ปฏิเสธ',
+  notes TEXT,
+  created_by VARCHAR(50),
+  approved_by VARCHAR(50),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ── ฝอ 5: คลังรูปผลงาน นนอ. ──
+CREATE TABLE IF NOT EXISTS gallery_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(200) NOT NULL,
+  description TEXT,
+  image_url VARCHAR(500) NOT NULL COMMENT 'URL รูปภาพ (external หรือ relative path)',
+  category VARCHAR(50) DEFAULT 'ทั่วไป' COMMENT 'กีฬา / วิชาการ / พิธีการ / ทั่วไป',
+  academic_year INT COMMENT 'ปีการศึกษา (พ.ศ.)',
+  created_by VARCHAR(50),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

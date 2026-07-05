@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>การเยี่ยมญาติ</title>
+<link rel="stylesheet" href="fonts/kanit-local.css">
+<style>
+  :root{
+    --navy:#0f172a; --gold:#d97706; --card-bg:#1e293b;
+    --border:rgba(255,255,255,0.08); --slate-2:#94a3b8; --slate-3:#64748b;
+    --text:#e2e8f0; --green:#22c55e; --amber:#f59e0b; --red:#ef4444;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0f172a;color:var(--text);font-family:'Kanit','Noto Sans Thai','Thonburi',sans-serif;padding:20px;font-size:14px;}
+  h2{font-size:1.05rem;font-weight:600;margin-bottom:14px;color:#fff;display:flex;align-items:center;gap:8px;}
+  h2::before{content:'';width:4px;height:20px;background:var(--gold);border-radius:2px;}
+  section{margin-bottom:28px;}
+  .card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:18px;}
+  .form-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;}
+  label.fld{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--slate-2);}
+  input,textarea{background:#0f172a;border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-family:'Kanit',sans-serif;font-size:.85rem;}
+  input:focus,textarea:focus{outline:none;border-color:var(--gold);}
+  .btn{background:var(--gold);color:#1a1205;border:none;border-radius:8px;padding:9px 18px;font-weight:600;cursor:pointer;font-family:'Kanit',sans-serif;font-size:.85rem;}
+  .btn:hover{filter:brightness(1.08);}
+  .btn-sm{padding:5px 12px;font-size:.78rem;border-radius:6px;border:none;cursor:pointer;font-family:'Kanit',sans-serif;font-weight:500;}
+  .btn-approve{background:rgba(34,197,94,0.15);color:var(--green);border:1px solid var(--green);}
+  .btn-reject{background:rgba(239,68,68,0.12);color:var(--red);border:1px solid var(--red);}
+  .btn-del{background:transparent;color:var(--slate-2);border:1px solid var(--border);}
+  .msg{font-size:.8rem;margin-top:8px;}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;}
+  th,td{border-bottom:1px solid var(--border);padding:10px 12px;text-align:left;}
+  th{color:var(--slate-2);font-weight:500;font-size:.8rem;}
+  td{color:var(--text);}
+  .status{border-radius:999px;padding:3px 12px;font-size:.78rem;font-weight:500;display:inline-block;}
+  .st-wait{background:rgba(245,158,11,0.15);color:var(--amber);}
+  .st-ok{background:rgba(34,197,94,0.15);color:var(--green);}
+  .st-no{background:rgba(239,68,68,0.15);color:var(--red);}
+  .empty{color:var(--slate-3);font-style:italic;padding:20px;text-align:center;}
+  .actions{display:flex;gap:6px;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+<section>
+  <h2>ขอนัดเยี่ยมญาติ</h2>
+  <div class="card" id="form-card"></div>
+</section>
+
+<section>
+  <h2 id="list-title">รายการเยี่ยมญาติ</h2>
+  <div class="card" id="list-card" style="overflow-x:auto;"></div>
+</section>
+
+<script>
+const VISIT_API = ''; // same-origin (nginx proxies /api/ → backend)
+
+let currentUser = null;
+try {
+  let raw;
+  try { raw = parent.localStorage.getItem('mockUser'); } catch (e) { raw = localStorage.getItem('mockUser'); }
+  currentUser = JSON.parse(raw);
+} catch (e) {}
+const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.role === 'commander');
+const actorName = currentUser ? currentUser.username : null;
+
+let visits = [];
+
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  if (props) for (const k in props) {
+    if (k === 'style') n.style.cssText = props[k];
+    else if (k === 'text') n.textContent = props[k];
+    else if (k === 'class') n.className = props[k];
+    else if (k.startsWith('on') && typeof props[k] === 'function') n[k] = props[k];
+    else n.setAttribute(k, props[k]);
+  }
+  for (const kid of kids) if (kid != null && kid !== false) n.append(kid);
+  return n;
+}
+
+function fmtDate(dt) {
+  if (!dt) return '-';
+  const d = new Date(dt);
+  if (isNaN(d)) return String(dt).replace('T', ' ').slice(0, 16);
+  return d.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function statusClass(s) {
+  if (s === 'อนุมัติ') return 'st-ok';
+  if (s === 'ปฏิเสธ') return 'st-no';
+  return 'st-wait';
+}
+
+async function loadVisits() {
+  visits = [];
+  try {
+    const r = await fetch(`${VISIT_API}/api/family-visits`, { headers: { 'x-username': actorName } });
+    const d = await r.json();
+    if (d.success) visits = d.visits;
+  } catch (e) {}
+  renderList();
+}
+
+async function setStatus(id, status) {
+  try {
+    await fetch(`${VISIT_API}/api/family-visits/${id}/status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'x-username': actorName },
+      body: JSON.stringify({ status })
+    });
+    await loadVisits();
+  } catch (e) {}
+}
+
+async function delVisit(id) {
+  try {
+    await fetch(`${VISIT_API}/api/family-visits/${id}`, { method: 'DELETE', headers: { 'x-username': actorName } });
+    await loadVisits();
+  } catch (e) {}
+}
+
+function renderForm() {
+  const card = document.getElementById('form-card');
+  card.replaceChildren();
+
+  if (!currentUser) {
+    card.append(el('div', { class: 'empty', text: 'กรุณาเข้าสู่ระบบก่อนจึงจะขอนัดเยี่ยมญาติได้' }));
+    return;
+  }
+
+  const nameInp = el('input', { placeholder: 'ชื่อผู้เยี่ยม', style: 'min-width:180px;' });
+  const relInp = el('input', { placeholder: 'เช่น บิดา มารดา', style: 'min-width:150px;' });
+  const dtInp = el('input', { type: 'datetime-local' });
+  const notesInp = el('input', { placeholder: 'หมายเหตุ (ถ้ามี)', style: 'min-width:180px;' });
+  const msg = el('div', { class: 'msg' });
+
+  const submit = el('button', { class: 'btn', text: 'ส่งคำขอ', onclick: async () => {
+    if (!nameInp.value.trim() || !relInp.value.trim() || !dtInp.value) {
+      msg.style.color = 'var(--red)'; msg.textContent = 'กรุณากรอกชื่อผู้เยี่ยม ความสัมพันธ์ และวันเวลา'; return;
+    }
+    msg.style.color = 'var(--slate-2)'; msg.textContent = 'กำลังส่ง...';
+    try {
+      const r = await fetch(`${VISIT_API}/api/family-visits`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-username': actorName },
+        body: JSON.stringify({
+          visitor_name: nameInp.value.trim(), visitor_relation: relInp.value.trim(),
+          scheduled_at: dtInp.value, notes: notesInp.value.trim() || null
+        })
+      });
+      const d = await r.json();
+      if (d.success) {
+        nameInp.value = ''; relInp.value = ''; dtInp.value = ''; notesInp.value = '';
+        msg.style.color = 'var(--green)'; msg.textContent = 'ส่งคำขอสำเร็จ';
+        await loadVisits();
+      } else { msg.style.color = 'var(--red)'; msg.textContent = d.message || 'ผิดพลาด'; }
+    } catch (e) { msg.style.color = 'var(--red)'; msg.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'; }
+  }});
+
+  const row = el('div', { class: 'form-row' },
+    el('label', { class: 'fld' }, document.createTextNode('ชื่อผู้เยี่ยม'), nameInp),
+    el('label', { class: 'fld' }, document.createTextNode('ความสัมพันธ์'), relInp),
+    el('label', { class: 'fld' }, document.createTextNode('วันเวลานัดหมาย'), dtInp),
+    el('label', { class: 'fld' }, document.createTextNode('หมายเหตุ'), notesInp),
+    submit);
+  card.append(row, msg);
+}
+
+function renderList() {
+  document.getElementById('list-title').textContent = isAdmin ? 'รายการเยี่ยมญาติทั้งหมด' : 'คำขอเยี่ยมญาติของฉัน';
+  const card = document.getElementById('list-card');
+  card.replaceChildren();
+
+  if (!visits.length) {
+    card.append(el('div', { class: 'empty', text: 'ยังไม่มีรายการเยี่ยมญาติ' }));
+    return;
+  }
+
+  const table = el('table');
+  const head = el('tr', {},
+    el('th', { text: 'วันเวลานัด' }),
+    el('th', { text: 'นนอ.' }),
+    el('th', { text: 'ผู้เยี่ยม' }),
+    el('th', { text: 'ความสัมพันธ์' }),
+    el('th', { text: 'สถานะ' }));
+  if (isAdmin) head.append(el('th', { text: 'จัดการ' }));
+  table.append(head);
+
+  visits.forEach(v => {
+    const tr = el('tr', {},
+      el('td', { text: fmtDate(v.scheduled_at) }),
+      el('td', { text: v.cadet_username }),
+      el('td', { text: v.visitor_name }),
+      el('td', { text: v.visitor_relation }),
+      el('td', {}, el('span', { class: 'status ' + statusClass(v.status), text: v.status })));
+    if (isAdmin) {
+      const acts = el('div', { class: 'actions' });
+      if (v.status !== 'อนุมัติ') acts.append(el('button', { class: 'btn-sm btn-approve', text: 'อนุมัติ', onclick: () => setStatus(v.id, 'อนุมัติ') }));
+      if (v.status !== 'ปฏิเสธ') acts.append(el('button', { class: 'btn-sm btn-reject', text: 'ปฏิเสธ', onclick: () => setStatus(v.id, 'ปฏิเสธ') }));
+      acts.append(el('button', { class: 'btn-sm btn-del', text: 'ลบ', onclick: () => delVisit(v.id) }));
+      tr.append(el('td', {}, acts));
+    }
+    table.append(tr);
+  });
+  card.append(table);
+}
+
+renderForm();
+loadVisits();
+</script>
+</body>
+</html>

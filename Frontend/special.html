@@ -1,11 +1,181 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>กิจการพิเศษ</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>กิจการพิเศษ — คลังรูปผลงาน นนอ.</title>
+<link rel="stylesheet" href="fonts/kanit-local.css">
+<style>
+  :root{
+    --navy:#0f172a; --gold:#d97706; --card-bg:#1e293b;
+    --border:rgba(255,255,255,0.08); --slate-2:#94a3b8; --slate-3:#64748b;
+    --text:#e2e8f0; --red:#ef4444;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0f172a;color:var(--text);font-family:'Kanit','Noto Sans Thai','Thonburi',sans-serif;padding:20px;font-size:14px;}
+  h2{font-size:1.05rem;font-weight:600;margin-bottom:14px;color:#fff;display:flex;align-items:center;gap:8px;}
+  h2::before{content:'';width:4px;height:20px;background:var(--gold);border-radius:2px;}
+  .filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
+  .filter-btn{background:var(--card-bg);border:1px solid var(--border);color:var(--slate-2);border-radius:999px;padding:7px 16px;cursor:pointer;font-family:'Kanit',sans-serif;font-size:.85rem;}
+  .filter-btn.active{background:var(--gold);color:#1a1205;border-color:var(--gold);font-weight:600;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;}
+  .g-card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;overflow:hidden;position:relative;}
+  .g-card .thumb{width:100%;height:170px;object-fit:cover;display:block;background:#0f172a;}
+  .g-card .thumb-ph{width:100%;height:170px;display:flex;align-items:center;justify-content:center;color:var(--slate-3);background:#334155;font-size:.85rem;}
+  .g-card .info{padding:12px 14px;}
+  .g-card .title{font-weight:500;color:#fff;margin-bottom:6px;}
+  .g-card .meta{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--slate-2);}
+  .badge{background:rgba(217,119,6,0.15);color:var(--gold);border-radius:6px;padding:2px 8px;font-size:.75rem;}
+  .del-btn{position:absolute;top:10px;right:10px;background:rgba(15,23,42,0.8);border:1px solid var(--red);color:var(--red);border-radius:6px;width:28px;height:28px;cursor:pointer;font-size:13px;}
+  .del-btn:hover{background:var(--red);color:#fff;}
+  .empty{color:var(--slate-3);font-style:italic;padding:30px;text-align:center;}
+  .admin-panel{background:rgba(217,119,6,0.06);border:1px dashed var(--gold);border-radius:14px;padding:16px 18px;margin-bottom:20px;}
+  .admin-panel h3{font-size:.9rem;color:var(--gold);margin-bottom:12px;font-weight:600;}
+  .form-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;}
+  label.fld{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--slate-2);}
+  input,select{background:#0f172a;border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-family:'Kanit',sans-serif;font-size:.85rem;}
+  input:focus,select:focus{outline:none;border-color:var(--gold);}
+  .btn{background:var(--gold);color:#1a1205;border:none;border-radius:8px;padding:9px 18px;font-weight:600;cursor:pointer;font-family:'Kanit',sans-serif;font-size:.85rem;}
+  .btn:hover{filter:brightness(1.08);}
+  .msg{font-size:.8rem;margin-top:8px;}
+</style>
 </head>
 <body>
-    
+<h2>คลังรูปผลงาน นนอ.</h2>
+<div id="admin-slot"></div>
+<div class="filter-bar" id="filter-bar"></div>
+<div class="grid" id="grid"></div>
+
+<script>
+const GALLERY_API = ''; // same-origin (nginx proxies /api/ → backend)
+
+let currentUser = null;
+try {
+  let raw;
+  try { raw = parent.localStorage.getItem('mockUser'); } catch (e) { raw = localStorage.getItem('mockUser'); }
+  currentUser = JSON.parse(raw);
+} catch (e) {}
+const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.role === 'commander');
+const actorName = currentUser ? currentUser.username : null;
+
+const CATEGORIES = ['ทั้งหมด','กีฬา','วิชาการ','พิธีการ','ทั่วไป'];
+let items = [];
+let activeCat = 'ทั้งหมด';
+
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  if (props) for (const k in props) {
+    if (k === 'style') n.style.cssText = props[k];
+    else if (k === 'text') n.textContent = props[k];
+    else if (k === 'class') n.className = props[k];
+    else if (k.startsWith('on') && typeof props[k] === 'function') n[k] = props[k];
+    else n.setAttribute(k, props[k]);
+  }
+  for (const kid of kids) if (kid != null && kid !== false) n.append(kid);
+  return n;
+}
+
+async function loadItems() {
+  try {
+    const r = await fetch(`${GALLERY_API}/api/gallery`, { headers: actorName ? { 'x-username': actorName } : {} });
+    const d = await r.json();
+    if (d.success) items = d.items;
+  } catch (e) {}
+  renderFilters();
+  renderGrid();
+  if (isAdmin) renderAdmin();
+}
+
+async function delItem(id) {
+  try {
+    await fetch(`${GALLERY_API}/api/gallery/${id}`, { method: 'DELETE', headers: { 'x-username': actorName } });
+    await loadItems();
+  } catch (e) {}
+}
+
+function renderFilters() {
+  const bar = document.getElementById('filter-bar');
+  bar.replaceChildren();
+  CATEGORIES.forEach(cat => {
+    bar.append(el('button', {
+      class: 'filter-btn' + (cat === activeCat ? ' active' : ''),
+      text: cat,
+      onclick: () => { activeCat = cat; renderFilters(); renderGrid(); }
+    }));
+  });
+}
+
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  grid.replaceChildren();
+  const shown = activeCat === 'ทั้งหมด' ? items : items.filter(i => i.category === activeCat);
+  if (!shown.length) {
+    grid.append(el('div', { class: 'empty', text: 'ยังไม่มีรูปในหมวดนี้', style: 'grid-column:1/-1;' }));
+    return;
+  }
+  shown.forEach(i => {
+    const card = el('div', { class: 'g-card' });
+    // รูป: ถ้าโหลด error → เปลี่ยนเป็น placeholder
+    const img = el('img', { class: 'thumb', src: i.image_url, alt: i.title });
+    img.onerror = () => {
+      const ph = el('div', { class: 'thumb-ph', text: 'ไม่สามารถโหลดรูปได้' });
+      img.replaceWith(ph);
+    };
+    card.append(img);
+    const info = el('div', { class: 'info' },
+      el('div', { class: 'title', text: i.title }),
+      el('div', { class: 'meta' },
+        el('span', { class: 'badge', text: i.category || 'ทั่วไป' }),
+        i.academic_year ? el('span', { text: 'ปี พ.ศ. ' + i.academic_year }) : null));
+    card.append(info);
+    if (isAdmin) card.append(el('button', { class: 'del-btn', text: '✕', onclick: () => delItem(i.id) }));
+    grid.append(card);
+  });
+}
+
+function renderAdmin() {
+  const slot = document.getElementById('admin-slot');
+  slot.replaceChildren();
+  const panel = el('div', { class: 'admin-panel' });
+  panel.append(el('h3', { text: '➕ เพิ่มรูปผลงาน (เฉพาะผู้ดูแล)' }));
+
+  const titleInp = el('input', { placeholder: 'ชื่อผลงาน', style: 'min-width:180px;' });
+  const urlInp = el('input', { placeholder: 'URL รูปภาพ', style: 'min-width:240px;' });
+  const catSel = el('select', {}); ['กีฬา','วิชาการ','พิธีการ','ทั่วไป'].forEach(c => catSel.append(el('option', { value: c, text: c })));
+  const yearInp = el('input', { type: 'number', placeholder: 'ปี พ.ศ.', style: 'width:100px;' });
+  const descInp = el('input', { placeholder: 'คำอธิบาย (ถ้ามี)', style: 'min-width:180px;' });
+  const msg = el('div', { class: 'msg' });
+
+  const submit = el('button', { class: 'btn', text: 'เพิ่มรูป', onclick: async () => {
+    if (!titleInp.value.trim() || !urlInp.value.trim()) { msg.style.color = 'var(--red)'; msg.textContent = 'กรุณากรอกชื่อและ URL รูป'; return; }
+    msg.style.color = 'var(--slate-2)'; msg.textContent = 'กำลังบันทึก...';
+    try {
+      const r = await fetch(`${GALLERY_API}/api/gallery`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-username': actorName },
+        body: JSON.stringify({
+          title: titleInp.value.trim(), image_url: urlInp.value.trim(),
+          category: catSel.value, academic_year: yearInp.value || null, description: descInp.value.trim() || null
+        })
+      });
+      const d = await r.json();
+      if (d.success) { titleInp.value = ''; urlInp.value = ''; yearInp.value = ''; descInp.value = ''; await loadItems(); }
+      else { msg.style.color = 'var(--red)'; msg.textContent = d.message || 'ผิดพลาด'; }
+    } catch (e) { msg.style.color = 'var(--red)'; msg.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'; }
+  }});
+
+  const row = el('div', { class: 'form-row' },
+    el('label', { class: 'fld' }, document.createTextNode('ชื่อผลงาน'), titleInp),
+    el('label', { class: 'fld' }, document.createTextNode('URL รูป'), urlInp),
+    el('label', { class: 'fld' }, document.createTextNode('หมวด'), catSel),
+    el('label', { class: 'fld' }, document.createTextNode('ปี พ.ศ.'), yearInp),
+    el('label', { class: 'fld' }, document.createTextNode('คำอธิบาย'), descInp),
+    submit);
+  panel.append(row, msg);
+  slot.append(panel);
+}
+
+loadItems();
+</script>
 </body>
 </html>

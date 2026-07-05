@@ -4,10 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>รายงานสถานะกำลังพล 5 ชั้นปี - AirCadet-Connect</title>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="fonts/kanit-local.css">
     
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -249,12 +246,25 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     selectedYearTab = currentUser.year || 1;
     changeYearTab(selectedYearTab);
+
+    // ── real-time polling ทุก 30 วินาที (guard กันการซ้อนรอบเมื่อ fetch ยังไม่เสร็จ) ──
+    let cadetPollBusy = false;
+    setInterval(async () => {
+        if (cadetPollBusy) return;
+        cadetPollBusy = true;
+        try {
+            await loadCadetsFromServer();
+            refreshDisplay();
+        } finally {
+            cadetPollBusy = false;
+        }
+    }, 30000);
 });
 
 // ✅ ใหม่: ดึงข้อมูลกำลังพลจริงจาก /api/users/search
 async function loadCadetsFromServer() {
     try {
-        const response = await fetch('/api/users/search');
+        const response = await fetch('/api/users/search', { headers: currentUser?.username ? { 'x-username': currentUser.username } : {} });
         const data = await response.json();
 
         if (data.success) {

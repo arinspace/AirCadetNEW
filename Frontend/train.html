@@ -1,11 +1,318 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ยุทธการเเละการฝึก</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ยุทธการ — เวรประจำวัน</title>
+<link rel="stylesheet" href="fonts/kanit-local.css">
+<style>
+  :root{
+    --navy:#0f172a; --gold:#d97706; --card-bg:#1e293b;
+    --border:rgba(255,255,255,0.08); --slate-2:#94a3b8; --slate-3:#64748b;
+    --text:#e2e8f0; --green:#22c55e; --amber:#f59e0b; --red:#ef4444;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0f172a;color:var(--text);font-family:'Kanit','Noto Sans Thai','Thonburi',sans-serif;padding:20px;font-size:14px;}
+  h2{font-size:1.05rem;font-weight:600;margin-bottom:14px;color:#fff;display:flex;align-items:center;gap:8px;}
+  h2::before{content:'';width:4px;height:20px;background:var(--gold);border-radius:2px;}
+  section{margin-bottom:28px;}
+  .card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:18px;}
+  .grid{display:grid;gap:14px;}
+  .duty-cards{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));}
+  .duty-card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:16px 18px;position:relative;}
+  .duty-card .label{color:var(--gold);font-weight:600;font-size:.85rem;margin-bottom:6px;}
+  .duty-card .name{font-size:1.05rem;font-weight:500;color:#fff;}
+  .duty-card .sub{color:var(--slate-2);font-size:.85rem;margin-top:4px;}
+  .empty{color:var(--slate-3);font-style:italic;padding:10px 0;}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:center;}
+  th{background:rgba(255,255,255,0.04);color:var(--slate-2);font-weight:500;}
+  td.filled{color:#fff;}
+  .patrol-item{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:rgba(255,255,255,0.02);}
+  .log-item{border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;background:rgba(255,255,255,0.02);}
+  .log-item .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .log-item .k{color:var(--gold);font-weight:600;}
+  .log-item .body{color:var(--text);white-space:pre-wrap;line-height:1.5;}
+  .log-item .inc{color:var(--amber);margin-top:6px;font-size:.85rem;}
+  .del-btn{background:transparent;border:1px solid var(--red);color:var(--red);border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:13px;line-height:1;}
+  .del-btn:hover{background:var(--red);color:#fff;}
+  .admin-panel{background:rgba(217,119,6,0.06);border:1px dashed var(--gold);border-radius:14px;padding:16px 18px;margin-bottom:16px;}
+  .admin-panel h3{font-size:.9rem;color:var(--gold);margin-bottom:12px;font-weight:600;}
+  .form-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;}
+  label.fld{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--slate-2);}
+  input,select,textarea{background:#0f172a;border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-family:'Kanit',sans-serif;font-size:.85rem;}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);}
+  .btn{background:var(--gold);color:#1a1205;border:none;border-radius:8px;padding:9px 18px;font-weight:600;cursor:pointer;font-family:'Kanit',sans-serif;font-size:.85rem;}
+  .btn:hover{filter:brightness(1.08);}
+  .msg{font-size:.8rem;margin-top:8px;}
+  .date-tag{color:var(--slate-2);font-size:.85rem;font-weight:400;margin-left:auto;}
+</style>
 </head>
 <body>
-    
+<div id="root"></div>
+
+<script>
+const DUTY_API = ''; // same-origin (nginx proxies /api/ → backend)
+
+// อ่าน user จาก parent (iframe same-origin) ก่อน แล้ว fallback localStorage
+let currentUser = null;
+try {
+  let raw;
+  try { raw = parent.localStorage.getItem('mockUser'); } catch (e) { raw = localStorage.getItem('mockUser'); }
+  currentUser = JSON.parse(raw);
+} catch (e) {}
+const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.role === 'commander');
+const actorName = currentUser ? currentUser.username : null;
+
+const todayKey = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+
+const BUILDINGS = ['กองบัญชาการ','หอพัก ก.','หอพัก ข.','คลังแสง','โรงเก็บเครื่องบิน'];
+const SLOTS = ['0530-0700','1700-1830','1830-2030','2030-2130','2130-2300','2300-0130','0130-0300','0300-0530'];
+const KIND_LABEL = { CADET_OF_DAY:'น.เวร นนอ.', OFFICER_OF_DAY:'น.เวร นายทหาร', GUARD:'ยามรักษาการณ์', PATROL:'สายตรวจ' };
+
+// helper สร้าง element (textContent — XSS-safe, ไม่แตะ string-HTML sink)
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  if (props) for (const k in props) {
+    if (k === 'style') n.style.cssText = props[k];
+    else if (k === 'text') n.textContent = props[k];
+    else if (k === 'class') n.className = props[k];
+    else if (k.startsWith('on') && typeof props[k] === 'function') n[k] = props[k];
+    else n.setAttribute(k, props[k]);
+  }
+  for (const kid of kids) if (kid != null && kid !== false) n.append(kid);
+  return n;
+}
+
+let roster = [];
+let logs = [];
+
+async function loadData() {
+  roster = []; logs = [];
+  try {
+    const r = await fetch(`${DUTY_API}/api/duty-roster?date=${todayKey}`, { headers: actorName ? { 'x-username': actorName } : {} });
+    const d = await r.json();
+    if (d.success) roster = d.roster;
+  } catch (e) {}
+  try {
+    const r = await fetch(`${DUTY_API}/api/duty-logs?date=${todayKey}`, { headers: actorName ? { 'x-username': actorName } : {} });
+    const d = await r.json();
+    if (d.success) logs = d.logs;
+  } catch (e) {}
+  render();
+}
+
+async function addRoster(payload, msgEl) {
+  msgEl.style.color = 'var(--slate-2)';
+  msgEl.textContent = 'กำลังบันทึก...';
+  try {
+    const r = await fetch(`${DUTY_API}/api/duty-roster`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-username': actorName },
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (d.success) { await loadData(); }
+    else { msgEl.style.color = 'var(--red)'; msgEl.textContent = d.message || 'ผิดพลาด'; }
+  } catch (e) { msgEl.style.color = 'var(--red)'; msgEl.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'; }
+}
+
+async function delRoster(id) {
+  try {
+    await fetch(`${DUTY_API}/api/duty-roster/${id}`, { method: 'DELETE', headers: { 'x-username': actorName } });
+    await loadData();
+  } catch (e) {}
+}
+
+async function addLog(payload, msgEl) {
+  msgEl.style.color = 'var(--slate-2)';
+  msgEl.textContent = 'กำลังบันทึก...';
+  try {
+    const r = await fetch(`${DUTY_API}/api/duty-logs`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-username': actorName },
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (d.success) { await loadData(); }
+    else { msgEl.style.color = 'var(--red)'; msgEl.textContent = d.message || 'ผิดพลาด'; }
+  } catch (e) { msgEl.style.color = 'var(--red)'; msgEl.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'; }
+}
+
+async function delLog(id) {
+  try {
+    await fetch(`${DUTY_API}/api/duty-logs/${id}`, { method: 'DELETE', headers: { 'x-username': actorName } });
+    await loadData();
+  } catch (e) {}
+}
+
+function render() {
+  const root = document.getElementById('root');
+  root.replaceChildren();
+
+  // ── ส่วนที่ 1: น.เวร นนอ. / น.เวร นายทหาร ──
+  const s1 = el('section');
+  s1.append(el('h2', {}, document.createTextNode('น.เวร ประจำวัน'), el('span', { class: 'date-tag', text: `ประจำวันที่ ${todayKey}` })));
+  const cards = el('div', { class: 'grid duty-cards' });
+  ['CADET_OF_DAY','OFFICER_OF_DAY'].forEach(kind => {
+    const rows = roster.filter(r => r.kind === kind);
+    if (!rows.length) {
+      cards.append(el('div', { class: 'duty-card' },
+        el('div', { class: 'label', text: KIND_LABEL[kind] }),
+        el('div', { class: 'empty', text: 'ยังไม่กำหนด' })));
+    } else {
+      rows.forEach(r => {
+        const c = el('div', { class: 'duty-card' },
+          el('div', { class: 'label', text: KIND_LABEL[kind] }),
+          el('div', { class: 'name', text: r.assignee_name }),
+          r.role_label ? el('div', { class: 'sub', text: r.role_label }) : null,
+          r.phone ? el('div', { class: 'sub', text: '☎ ' + r.phone }) : null);
+        if (isAdmin) c.append(el('button', { class: 'del-btn', text: '✕', style: 'position:absolute;top:12px;right:12px;', onclick: () => delRoster(r.id) }));
+        cards.append(c);
+      });
+    }
+  });
+  s1.append(cards);
+  root.append(s1);
+
+  // ── ส่วนที่ 2: เวรรักษาการณ์ (GUARD) — ตาราง Building × Slot ──
+  const s2 = el('section');
+  s2.append(el('h2', { text: 'เวรรักษาการณ์ (ยาม)' }));
+  const guard = roster.filter(r => r.kind === 'GUARD');
+  const guardMap = {};
+  guard.forEach(r => { guardMap[`${r.building}||${r.slot}`] = r; });
+  const wrap = el('div', { class: 'card', style: 'overflow-x:auto;' });
+  const table = el('table');
+  const thead = el('tr', {}, el('th', { text: 'อาคาร / ช่วงเวลา' }));
+  SLOTS.forEach(s => thead.append(el('th', { text: s })));
+  table.append(thead);
+  BUILDINGS.forEach(b => {
+    const tr = el('tr', {}, el('th', { text: b }));
+    SLOTS.forEach(s => {
+      const r = guardMap[`${b}||${s}`];
+      const td = el('td');
+      if (r) {
+        td.className = 'filled';
+        td.append(document.createTextNode(r.assignee_name));
+        if (isAdmin) td.append(el('button', { class: 'del-btn', text: '✕', style: 'margin-left:6px;width:20px;height:20px;font-size:11px;', onclick: () => delRoster(r.id) }));
+      } else {
+        td.append(document.createTextNode('—'));
+        td.style.color = 'var(--slate-3)';
+      }
+      tr.append(td);
+    });
+    table.append(tr);
+  });
+  wrap.append(table);
+  s2.append(wrap);
+  root.append(s2);
+
+  // ── ส่วนที่ 3: สายตรวจ (PATROL) ──
+  const s3 = el('section');
+  s3.append(el('h2', { text: 'สายตรวจ' }));
+  const patrolWrap = el('div', { class: 'card' });
+  const patrol = roster.filter(r => r.kind === 'PATROL');
+  if (!patrol.length) {
+    patrolWrap.append(el('div', { class: 'empty', text: 'ยังไม่มีสายตรวจในวันนี้' }));
+  } else {
+    patrol.forEach(r => {
+      const item = el('div', { class: 'patrol-item' },
+        el('span', {}, document.createTextNode(r.assignee_name + (r.role_label ? ' — ' + r.role_label : '') + (r.slot ? '  (' + r.slot + ')' : ''))));
+      if (isAdmin) item.append(el('button', { class: 'del-btn', text: '✕', onclick: () => delRoster(r.id) }));
+      patrolWrap.append(item);
+    });
+  }
+  s3.append(patrolWrap);
+  root.append(s3);
+
+  // ── แผงเพิ่มเวร (admin) ──
+  if (isAdmin) root.append(buildRosterForm());
+
+  // ── ส่วนที่ 4: ผล น.เวร ประจำวัน ──
+  const s4 = el('section');
+  s4.append(el('h2', { text: 'ผล น.เวร ประจำวัน' }));
+  if (isAdmin) s4.append(buildLogForm());
+  const logsWrap = el('div');
+  if (!logs.length) {
+    logsWrap.append(el('div', { class: 'card empty', text: 'ยังไม่มีรายงานผล น.เวร ในวันนี้' }));
+  } else {
+    logs.forEach(l => {
+      const item = el('div', { class: 'log-item' });
+      const head = el('div', { class: 'head' },
+        el('span', {}, el('span', { class: 'k', text: KIND_LABEL[l.kind] || l.kind }), document.createTextNode('  ' + l.assignee_name)));
+      if (isAdmin) head.append(el('button', { class: 'del-btn', text: '✕', onclick: () => delLog(l.id) }));
+      item.append(head);
+      item.append(el('div', { class: 'body', text: l.report }));
+      if (l.incidents) item.append(el('div', { class: 'inc', text: '⚠ เหตุการณ์: ' + l.incidents }));
+      logsWrap.append(item);
+    });
+  }
+  s4.append(logsWrap);
+  root.append(s4);
+}
+
+function buildRosterForm() {
+  const panel = el('div', { class: 'admin-panel' });
+  panel.append(el('h3', { text: '➕ เพิ่มรายการเวร (เฉพาะผู้ดูแล)' }));
+
+  const kindSel = el('select', {}); ['CADET_OF_DAY','OFFICER_OF_DAY','GUARD','PATROL'].forEach(k => kindSel.append(el('option', { value: k, text: KIND_LABEL[k] })));
+  const buildingSel = el('select', {}); buildingSel.append(el('option', { value: '', text: '— อาคาร —' })); BUILDINGS.forEach(b => buildingSel.append(el('option', { value: b, text: b })));
+  const slotSel = el('select', {}); slotSel.append(el('option', { value: '', text: '— ช่วงเวลา —' })); SLOTS.forEach(s => slotSel.append(el('option', { value: s, text: s })));
+  const nameInp = el('input', { placeholder: 'ชื่อผู้เข้าเวร' });
+  const roleInp = el('input', { placeholder: 'ตำแหน่ง/หมายเหตุ' });
+  const phoneInp = el('input', { placeholder: 'เบอร์โทร' });
+  const msg = el('div', { class: 'msg' });
+
+  const submit = el('button', { class: 'btn', text: 'บันทึกเวร', onclick: () => {
+    if (!nameInp.value.trim()) { msg.style.color = 'var(--red)'; msg.textContent = 'กรุณากรอกชื่อ'; return; }
+    addRoster({
+      date_key: todayKey, kind: kindSel.value,
+      building: buildingSel.value || null, slot: slotSel.value || null,
+      assignee_name: nameInp.value.trim(), role_label: roleInp.value.trim() || null, phone: phoneInp.value.trim() || null
+    }, msg);
+  }});
+
+  const row = el('div', { class: 'form-row' },
+    el('label', { class: 'fld' }, document.createTextNode('ประเภท'), kindSel),
+    el('label', { class: 'fld' }, document.createTextNode('อาคาร (ยาม)'), buildingSel),
+    el('label', { class: 'fld' }, document.createTextNode('ช่วงเวลา'), slotSel),
+    el('label', { class: 'fld' }, document.createTextNode('ชื่อ'), nameInp),
+    el('label', { class: 'fld' }, document.createTextNode('ตำแหน่ง'), roleInp),
+    el('label', { class: 'fld' }, document.createTextNode('เบอร์โทร'), phoneInp),
+    submit);
+  panel.append(row, msg);
+  return panel;
+}
+
+function buildLogForm() {
+  const panel = el('div', { class: 'admin-panel' });
+  panel.append(el('h3', { text: '📝 บันทึกผล น.เวร (เฉพาะผู้ดูแล)' }));
+
+  const kindSel = el('select', {}); ['CADET_OF_DAY','OFFICER_OF_DAY','PATROL'].forEach(k => kindSel.append(el('option', { value: k, text: KIND_LABEL[k] })));
+  const nameInp = el('input', { placeholder: 'ชื่อผู้รายงาน' });
+  const reportTa = el('textarea', { placeholder: 'เนื้อหารายงานผลการปฏิบัติ', rows: '3', style: 'min-width:260px;' });
+  const incTa = el('textarea', { placeholder: 'เหตุการณ์ผิดปกติ (ถ้ามี)', rows: '2', style: 'min-width:220px;' });
+  const msg = el('div', { class: 'msg' });
+
+  const submit = el('button', { class: 'btn', text: 'ส่งรายงาน', onclick: () => {
+    if (!nameInp.value.trim() || !reportTa.value.trim()) { msg.style.color = 'var(--red)'; msg.textContent = 'กรุณากรอกชื่อและเนื้อหารายงาน'; return; }
+    addLog({
+      date_key: todayKey, kind: kindSel.value,
+      assignee_name: nameInp.value.trim(), report: reportTa.value.trim(), incidents: incTa.value.trim() || null
+    }, msg);
+  }});
+
+  const row = el('div', { class: 'form-row' },
+    el('label', { class: 'fld' }, document.createTextNode('ประเภท'), kindSel),
+    el('label', { class: 'fld' }, document.createTextNode('ชื่อ'), nameInp),
+    el('label', { class: 'fld' }, document.createTextNode('รายงาน'), reportTa),
+    el('label', { class: 'fld' }, document.createTextNode('เหตุการณ์'), incTa),
+    submit);
+  panel.append(row, msg);
+  return panel;
+}
+
+loadData();
+</script>
 </body>
 </html>
